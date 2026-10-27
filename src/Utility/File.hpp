@@ -24,16 +24,16 @@ namespace file{
 const pc::Exceptioner xptFile("File");
 
 enum class Mode{
-	Insert,Overwrite,Attach,
-	ReadOnly,OverwriteOnly,AttachOnly
+	Read,Overwrite,Attach,
+	InsertRead,OverwriteRead,AttachRead
 };
 EnumLookup<Mode,std::ios::openmode> ModeLookup{
-	Mode::Insert,		std::ios::in|std::ios::out,
-	Mode::Overwrite,	std::ios::in|std::ios::out|std::ios::trunc,
-	Mode::Attach,		std::ios::in|std::ios::out|std::ios::app,
-	Mode::ReadOnly,		std::ios::in,
-	Mode::OverwriteOnly,std::ios::out|std::ios::trunc,
-	Mode::AttachOnly,	std::ios::out|std::ios::app
+	Mode::Read,		std::ios::in,
+	Mode::Overwrite,std::ios::out|std::ios::trunc,
+	Mode::Attach,	std::ios::out|std::ios::app,
+	Mode::InsertRead,		std::ios::in|std::ios::out,
+	Mode::OverwriteRead,	std::ios::in|std::ios::out|std::ios::trunc,
+	Mode::AttachRead,		std::ios::in|std::ios::out|std::ios::app
 };
 
 class File
@@ -291,7 +291,7 @@ public:
 	string LineFormat="{0:04}/{1:02}/{2:02} {3:02}:{4:02}:{5:02} [{7}]";
 	Log(){}
 	Log(fs::path filePath){
-		Open(Mode::AttachOnly,filePath);
+		Open(Mode::Attach,filePath);
 	}
 	/// @brief Open a log
 	void Open(Mode mode,fs::path filePath)

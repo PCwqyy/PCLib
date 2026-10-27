@@ -6,7 +6,7 @@ int main()
 {
 tagStart:
 try{
-	pc::fl::Text flTest(pc::fl::Mode::Attach,"test.txt");
+	pc::fl::Text flTest(pc::fl::Mode::AttachRead,"test.txt");
 	std::string a,b;
 	while(true){
 		std::cin>>a;
