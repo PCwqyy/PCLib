@@ -105,34 +105,35 @@ public:
 	}
 };
 
-inline constexpr std::string_view ASSERTION="AssertionFailed";
-inline constexpr std::string_view ACCESS_DENIED="AccessDenied";
-inline constexpr std::string_view TIMEOUT="Timeout";
-inline constexpr std::string_view BUSY="BusyError";
-inline constexpr std::string_view BAD_ALLOC="BadAlloc";
-inline constexpr std::string_view BAD_CAST="BadCast";
-inline constexpr std::string_view BAD_TYPEID="BadTypeid";
-inline constexpr std::string_view BAD_EXCEPTION="BadException";
-inline constexpr std::string_view DIVIDE_BY_ZERO="DivideByZero";
-inline constexpr std::string_view DOMAIN="DomainError";
-inline constexpr std::string_view FILE="FileError";
-inline constexpr std::string_view FILE_NOT_FOUND="FileNotFound";
-inline constexpr std::string_view INIT="NotInitiated";
-inline constexpr std::string_view INVALID_ARGUMENT="InvalidArgument";
-inline constexpr std::string_view IO="IoError";
-inline constexpr std::string_view LENGTH="LengthError";
-inline constexpr std::string_view LOGIC="LogicError";
-inline constexpr std::string_view NOT_FOUND="NotFoundError";
-inline constexpr std::string_view NULL_POINTER="NullPointer";
-inline constexpr std::string_view OUT_OF_RANGE="OutOfRange";
-inline constexpr std::string_view OVERFLOW="OverflowError";
-inline constexpr std::string_view PARSING="ParsingError";
-inline constexpr std::string_view PERMISSION="PermissionError";
-inline constexpr std::string_view SYSTEM="SystemError";
-inline constexpr std::string_view RANGE="RangeError";
-inline constexpr std::string_view RUNTIME="RuntimeError";
-inline constexpr std::string_view UNDERFLOW="UnderflowError";
-inline constexpr std::string_view UNKNOWN="UnknownError";
+inline constexpr std::string_view ASSERTION=		"AssertionFailed";
+inline constexpr std::string_view ACCESS_DENIED=	"AccessDenied";
+inline constexpr std::string_view TIMEOUT=			"Timeout";
+inline constexpr std::string_view BUSY=				"BusyError";
+inline constexpr std::string_view BAD_ALLOC=		"BadAlloc";
+inline constexpr std::string_view BAD_CAST=			"BadCast";
+inline constexpr std::string_view BAD_TYPEID=		"BadTypeid";
+inline constexpr std::string_view BAD_EXCEPTION=	"BadException";
+inline constexpr std::string_view DIRTY=			"Dirty";
+inline constexpr std::string_view DIVIDE_BY_ZERO=	"DivideByZero";
+inline constexpr std::string_view DOMAIN=			"DomainError";
+inline constexpr std::string_view FILE=				"FileError";
+inline constexpr std::string_view FILE_NOT_FOUND=	"FileNotFound";
+inline constexpr std::string_view INIT=				"NotInitiated";
+inline constexpr std::string_view INVALID_ARGUMENT=	"InvalidArgument";
+inline constexpr std::string_view IO=				"IoError";
+inline constexpr std::string_view LENGTH=			"LengthError";
+inline constexpr std::string_view LOGIC=			"LogicError";
+inline constexpr std::string_view NOT_FOUND=		"NotFoundError";
+inline constexpr std::string_view NULL_POINTER=		"NullPointer";
+inline constexpr std::string_view OUT_OF_RANGE=		"OutOfRange";
+inline constexpr std::string_view OVERFLOW=			"OverflowError";
+inline constexpr std::string_view PARSING=			"ParsingError";
+inline constexpr std::string_view PERMISSION=		"PermissionError";
+inline constexpr std::string_view SYSTEM=			"SystemError";
+inline constexpr std::string_view RANGE=			"RangeError";
+inline constexpr std::string_view RUNTIME=			"RuntimeError";
+inline constexpr std::string_view UNDERFLOW=		"UnderflowError";
+inline constexpr std::string_view UNKNOWN=			"UnknownError";
 
 class ExceptionTypes{
 private:

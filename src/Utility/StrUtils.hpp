@@ -3,148 +3,259 @@
 
 #include<string>
 #include<vector>
-#include<functional>
+#include<format>
+#include<cctype>
 #include"Exception.hpp"
 
 namespace pc{
 /**
- * @brief Utilitys for string processing
+ * @brief Char type functions
+ * @note `cctype` is short for `constexpr char types`
  */
+namespace cctype{
+    template<typename TpC>
+    constexpr bool isDigit(TpC c){
+		return c>=TpC('0')&&c<=TpC('9');
+	}
+    template<typename TpC>
+    constexpr bool isAlpha(TpC c){
+        return c>=TpC('a')&&c<=TpC('z')||c>=TpC('A')&&c<=TpC('Z');
+    }
+    template<typename TpC>
+    constexpr bool isAlnum(TpC c){
+		return isAlpha(c)||isDigit(c);
+	}
+    template<typename TpC>
+    constexpr bool isSpace(TpC c){
+        return c==TpC(' ')||c>=TpC('\t')&&c<=TpC('\r');
+    }
+} // namespace cctype
+
+/// @brief Utilitys for string processing
 namespace strutil{
-using std::string;
 pc::Exceptioner xptStrUtil{"StrUtil"};
 /// @brief Function to decide whether a char is something
-typedef std::function<bool(char)> CharType;
-/// @brief Pre-defined delimiter functions
-namespace Delimiters{
-	constexpr auto Word=	[](char a){return bool(isspace(a));};
-	constexpr auto Name=	[](char a){return !isalnum(a)&&a!='_';};
-	constexpr auto Line=	[](char a){return a=='\r'||a=='\n';};
-	constexpr auto Int=		[](char a){
-		return isspace(a)||(!isdigit(a)&&a!='-'&&a!='+');
-	};
-	constexpr auto Double=	[](char a){
-		return isspace(a)||(!isdigit(a)&&a!='-'&&a!='+'&&a!='.');
-	};
-	CharType List(std::string_view str){
-		return [str](char a){return str.contains(a);};
+template<typename TpC>
+struct DelimJudger{
+	bool (*func)(TpC,std::basic_string_view<TpC>)=nullptr;
+	std::basic_string_view<TpC> data{};
+	constexpr bool operator()(TpC c)const{
+		return func!=nullptr&&func(c,data);
+	}
+};
+/// @brief Pre-defined delimiter functions with templates
+namespace BasicDelimiters{
+template<typename TpC>
+using string_view=std::basic_string_view<TpC>;
+template<typename TpC>
+inline constexpr DelimJudger<TpC> Word={
+	+[](TpC ch,string_view<TpC>)constexpr{
+		return cctype::isSpace(ch);
+	}
+};
+template<typename TpC>
+inline constexpr DelimJudger<TpC> Name={
+	+[](TpC ch,string_view<TpC>)constexpr{
+		return !cctype::isAlnum(ch)&&ch!=TpC('_');
+	}
+};
+template<typename TpC>
+inline constexpr DelimJudger<TpC> Line={
+	+[](TpC a,string_view<TpC>)constexpr{
+		return a==TpC('\r')||a==TpC('\n');
+	}
+};
+
+template<typename TpC>
+inline constexpr DelimJudger<TpC> Int={
+	+[](TpC a,string_view<TpC>)constexpr{
+		return cctype::isSpace(a)||
+			!cctype::isDigit(a)&&a!=TpC('-')&&a!=TpC('+');
+	}
+};
+template<typename TpC>
+inline constexpr DelimJudger<TpC> Double={
+	+[](TpC a,string_view<TpC>)constexpr{
+		return cctype::isSpace(a)||
+			!cctype::isDigit(a)&&a!=TpC('-')&&a!=TpC('+')&&a!=TpC('.');
+	}
+};
+// Factory
+template<typename TpC>
+constexpr DelimJudger<TpC> List(string_view<TpC> str){
+	return DelimJudger<TpC>{
+		+[](TpC a,string_view<TpC> s)constexpr{
+			return s.contains(a);
+		},str};
+}
+} // namespace BasicDelimiters
+/// @brief Pre-defined delimiter functions for char
+namespace Delim{
+	inline constexpr DelimJudger<char> Word	=BasicDelimiters::Word<char>;
+	inline constexpr DelimJudger<char> Name	=BasicDelimiters::Name<char>;
+	inline constexpr DelimJudger<char> Line	=BasicDelimiters::Line<char>;
+	inline constexpr DelimJudger<char> Int	=BasicDelimiters::Int<char>;
+	inline constexpr DelimJudger<char> Double	=BasicDelimiters::Double<char>;
+	inline constexpr DelimJudger<char> List(std::string_view str){
+		return BasicDelimiters::List(str);
 	}
 }
+/// @brief Pre-defined delimiter functions for char16_t
+namespace Delim16{
+	inline constexpr DelimJudger<char16_t> Word	=BasicDelimiters::Word<char16_t>;
+	inline constexpr DelimJudger<char16_t> Name	=BasicDelimiters::Name<char16_t>;
+	inline constexpr DelimJudger<char16_t> Line	=BasicDelimiters::Line<char16_t>;
+	inline constexpr DelimJudger<char16_t> Int	=BasicDelimiters::Int<char16_t>;
+	inline constexpr DelimJudger<char16_t> Double	=BasicDelimiters::Double<char16_t>;
+	inline constexpr DelimJudger<char16_t> List(std::u16string_view str){
+		return BasicDelimiters::List(str);
+	}
+}
+/// @brief Pre-defined delimiter functions for char32_t
+namespace Delim32{
+	inline constexpr DelimJudger<char32_t> Word	=BasicDelimiters::Word<char32_t>;
+	inline constexpr DelimJudger<char32_t> Name	=BasicDelimiters::Name<char32_t>;
+	inline constexpr DelimJudger<char32_t> Line	=BasicDelimiters::Line<char32_t>;
+	inline constexpr DelimJudger<char32_t> Int	=BasicDelimiters::Int<char32_t>;
+	inline constexpr DelimJudger<char32_t> Double	=BasicDelimiters::Double<char32_t>;
+	inline constexpr DelimJudger<char32_t> List(std::u32string_view str){
+		return BasicDelimiters::List(str);
+	}
+}
+
 /// @brief Remove leading and trailing whitespace from a string
-string Trim(string a)
-{
-	int j=a.length(),i=0;
-	while(i<j&&isspace(a[i]))	i++;
-	while(j>i&&isspace(a[j-1]))	j--;
-	return a.substr(i,j-i);
+template<typename TpC>
+inline std::basic_string<TpC> BasicTrim(
+	std::basic_string_view<TpC> str,
+	bool (*isSpace)(TpC ch)
+){
+	int j=str.length(),i=0;
+	while(i<j&&isSpace(str[i]))	i++;
+	while(j>i&&isSpace(str[j-1]))	j--;
+	return std::basic_string<TpC>(str.substr(i,j-i));
 }
 /// @brief Remove leading and trailing whitespace from a string
-string Trim(string a,bool (*isSpace)(char a))
-{
-	int j=a.length(),i=0;
-	while(i<j&&isSpace(a[i]))	i++;
-	while(j>i&&isSpace(a[j-1]))	j--;
-	return a.substr(i,j-i);
+inline std::string Trim(std::string_view str){
+	return BasicTrim<char>(str,cctype::isSpace<char>);
 }
-/**
- * @brief Get a token breaking with delimiter from string
- * @param isDelim Decide whether the char is a delimiter
- * @param modify Whether delete the word form origin string, default `true`
- * @return The gotten token
- */
-string ExtractToken(string& a,CharType isDelim,bool modify=true)
-{
-	string ans;
-	int i=0,len=a.length();
-	while(i<len&&isDelim(a[i]))	i++;
-	for(;i<len;i++)
-		if(isDelim(a[i]))	break;
-		else	ans+=a[i];
-	if(!modify)	return ans;
-	a=a.substr(i);
-	return ans;
+/// @brief Remove leading and trailing whitespace from a string
+inline std::string Trim(std::string_view str,bool (*isSpace)(char ch)){
+	return BasicTrim<char>(str,isSpace);
 }
-inline string ExtractToken(string& a,std::string_view delimiters,bool modify=true){
-	return ExtractToken(a,[delimiters](char a){
-		return delimiters.contains(a);
-	},modify);
+/// @brief Remove leading and trailing whitespace from a string
+inline std::u16string Trim(std::u16string_view str){
+	return BasicTrim<char16_t>(str,cctype::isSpace<char16_t>);
 }
-/// @brief Break by space 
-inline string ExtractWord(string& a,bool modify=true){
-	return ExtractToken(a,Delimiters::Word,modify);
+/// @brief Remove leading and trailing whitespace from a string
+inline std::u16string Trim(std::u16string_view str,bool (*isSpace)(char16_t ch)){
+	return BasicTrim<char16_t>(str,isSpace);
 }
-/// @brief Name contains alphabets, numbers and underlines(`_`) 
-inline string ExtractName(string& a,bool modify=true){
-	return ExtractToken(a,Delimiters::Name,modify);
+/// @brief Remove leading and trailing whitespace from a string
+inline std::u32string Trim(std::u32string_view str){
+	return BasicTrim<char32_t>(str,cctype::isSpace<char32_t>);
 }
-/// @brief Break by enter
-inline string ExtractLine(string& a,bool modify=true){
-	return ExtractToken(a,Delimiters::Line,modify);
+/// @brief Remove leading and trailing whitespace from a string
+inline std::u32string Trim(std::u32string_view str,bool (*isSpace)(char32_t ch)){
+	return BasicTrim<char32_t>(str,isSpace);
 }
-/**
- * @warning Inputing `1.23` will get `1` and `.23`!
- * Consider using `ExtractDouble()` for that.
- */
-inline int ExtractInt(string& a,bool modify=true){
-	string num=ExtractToken(a,Delimiters::Int,modify);
-	return std::stoi(num);
-}
-/// @brief Works literally 
-inline double ExtractDouble(string& a,bool modify=true){
-	string num=ExtractToken(a,Delimiters::Double,modify);
-	return std::stod(num);
-}
+
 /// @brief Check if a string is empty (contains only whitespace)
-inline bool isEmpty(string a)
-{
-	for(char i:a)
-		if(!isspace(i))
+template<typename TpC>
+inline bool BasicIsEmpty(std::basic_string_view<TpC> str){
+	for(TpC ch:str)
+		if(!cctype::isSpace<TpC>(ch))
 			return false;
 	return true;
+}
+inline bool isEmpty(std::string_view str){
+	return BasicIsEmpty<char>(str);
+}
+inline bool isEmpty(std::u16string_view str){
+	return BasicIsEmpty<char16_t>(str);
+}
+inline bool isEmpty(std::u32string_view str){
+	return BasicIsEmpty<char32_t>(str);
+}
+
+/**
+ * @brief Split string with delimiters
+ * @param isDelim Decide whether the char is a delimiter
+ * @tparam TpC Char type
+ */
+template<typename TpC>
+std::vector<std::basic_string<TpC>> BasicSplit(
+	std::basic_string_view<TpC> str,
+	DelimJudger<TpC> isDelim
+){
+	std::vector<std::basic_string<TpC>> ans;
+	std::basic_string<TpC> one;
+	for(TpC ch:str)
+		if(isDelim(ch))
+			if(!one.empty())
+				ans.push_back(one),one.clear();
+			else;
+		else one.push_back(ch);
+	if(!one.empty())
+		ans.push_back(one);
+	return ans;
 }
 
 /**
  * @brief Split string with delimiters
  * @param isDelim Decide whether the char is a delimiter
  */
-std::vector<string> Split(std::string_view str,CharType isDelim)
-{
-	std::vector<string> ans;
-	string one;
-	for(char i:str)
-		if(isDelim(i))
-			if(!one.empty())
-				ans.push_back(one),
-				one="";
-			else;
-		else
-			one.push_back(i);
-	if(!one.empty())
-		ans.push_back(one);
-	return ans;
+inline std::vector<std::string> Split(std::string_view str,DelimJudger<char> delim){
+	return BasicSplit<char>(str,delim);
 }
 /// @brief Split string with delimiters
-std::vector<std::string> Split(std::string_view str, std::string_view delimiters){
-	return Split(str,Delimiters::List(delimiters));
+inline std::vector<std::string> Split(std::string_view str,std::string_view delim){
+	return BasicSplit<char>(str,Delim::List(delim));
 }
 /// @brief Split string with space
-std::vector<std::string> Split(std::string_view str)
-	{return Split(str,Delimiters::Word);}
-string ToLowercase(string a){
-	for(char &i:a)
-		i=tolower(i);
-	return a;
+inline std::vector<std::string> Split(std::string_view str)
+	{return BasicSplit<char>(str,Delim::Word);}
+/**
+ * @brief Split string with delimiters
+ * @param isDelim Decide whether the char is a delimiter
+ */
+inline std::vector<std::u16string> Split(std::u16string_view str,DelimJudger<char16_t> delim){
+	return BasicSplit<char16_t>(str,delim);
 }
-string ToUppercase(string a){
-	for(char &i:a)
-		i=toupper(i);
-	return a;
+/// @brief Split string with delimiters
+inline std::vector<std::u16string> Split(std::u16string_view str,std::u16string_view delim){
+	return BasicSplit<char16_t>(str,Delim16::List(delim));
 }
-string Capitalize(string a){
-	if(a.length()>0)
-		a[0]=toupper(a[0]);
-	return a;
+/// @brief Split string with space
+inline std::vector<std::u16string> Split(std::u16string_view str)
+	{return BasicSplit<char16_t>(str,Delim16::Word);}
+/**
+ * @brief Split string with delimiters
+ * @param isDelim Decide whether the char is a delimiter
+ */
+inline std::vector<std::u32string> Split(std::u32string_view str,DelimJudger<char32_t> delim){
+	return BasicSplit<char32_t>(str,delim);
 }
+/// @brief Split string with delimiters
+inline std::vector<std::u32string> Split(std::u32string_view str,std::u32string_view delim){
+	return BasicSplit<char32_t>(str,Delim32::List(delim));
+}
+/// @brief Split string with space
+inline std::vector<std::u32string> Split(std::u32string_view str)
+	{return BasicSplit<char32_t>(str,Delim32::Word);}
+
+std::string ToLowercase(std::string str){
+	for(char &ch:str)	ch=tolower(ch);
+	return str;
+}
+std::string ToUppercase(std::string str){
+	for(char &ch:str)	ch=toupper(ch);
+	return str;
+}
+std::string Capitalize(std::string str){
+	if(str.length()>0)	str[0]=toupper(str[0]);
+	return str;
+}
+
 /**
  * @brief Escape string so that it is json valid
  * @note For example, 
@@ -161,116 +272,23 @@ std::string Escape(const std::string_view& str)
 	std::string ans="\"";
 	ans.reserve(str.size()+4);
 	for(unsigned char c:str)
-		switch(c){
-			case '"':	ans += "\\\"";	break;
-			case '\\':	ans += "\\\\";	break;
-			case '\n':	ans += "\\n";	break;
-			case '\r':	ans += "\\r";	break;
-			case '\t':	ans += "\\t";	break;
-			case '\b':	ans += "\\b";	break;
-			case '\f':	ans += "\\f";	break;
-			default:
-				if(c<0x20)
-					ans+=std::format("\\u{:04x}",static_cast<int>(c));
-				else	ans+=static_cast<char>(c);
+		switch(c)
+		{
+		case '"':	ans+="\\\"";	break;
+		case '\\':	ans+="\\\\";	break;
+		case '\n':	ans+="\\n";		break;
+		case '\r':	ans+="\\r";		break;
+		case '\t':	ans+="\\t";		break;
+		case '\b':	ans+="\\b";		break;
+		case '\f':	ans+="\\f";		break;
+		default:
+			if(c<0x20)
+				ans+=std::format("\\u{:04x}",static_cast<int>(c));
+			else	ans+=static_cast<char>(c);
 		};
 	ans+="\"";
 	return ans;
 }
-
-class StringStream{
-private:
-	std::string_view view;
-	std::string_view::iterator cursor;
-	inline void increase(){cursor++;}
-	inline void offset(unsigned int cnt){while(cnt-->0)cursor++;}
-	inline char now(){return *cursor;}
-	inline bool end(){return cursor==view.end();}
-	inline char read(){return *(cursor++);}
-	using chain=StringStream&;
-	public:
-	StringStream(const std::string_view& str):
-		view(str),cursor(str.begin()){}
-	char Peek(){
-		if(end())	return '\0';
-		return *cursor;
-	}
-	/// @brief Skip `type` type chars
-	chain Skip(CharType type){
-		while(!end()&&type(now()))
-			increase();
-		return *this;
-	}
-	inline chain SkipSpace(){
-		return Skip(Delimiters::Word);
-	}
-	inline chain Char(char& out){
-		if(!end())	out=read();
-		return *this;	
-	}
-	/**
-	 * @brief Get a token breaking with delimiter
-	 * @param isDelim Decide whether the char is a delimiter
-	 */
-	inline chain Extract(string& out,CharType isDelim){
-		if(end())	return *this;
-		Skip(isDelim);
-		while(!end())
-			if(isDelim(now()))	break;
-			else	out+=read();
-		return *this;
-	}
-	/**
-	 * @brief Get a token breaking with chars in delimiter list
-	 * @param delimList List of delimiters
-	 */
-	inline chain Extract(string& out,std::string_view delimList){
-		return Extract(out,Delimiters::List(delimList));
-	}
-	/// @brief Break by space 
-	inline chain Word(string& out){
-		return Extract(out,Delimiters::Word);
-	}
-	/// @brief Name contains alphabets, numbers and underlines(`_`) 
-	inline chain Name(string& out){
-		return Extract(out,Delimiters::Name);
-	}
-	/// @brief Break by enter
-	inline chain Line(string& out){
-		return Extract(out,Delimiters::Line);
-	}
-	/**
-	 * @warning Inputing `1.23` will get `1` and `.23`!
-	 * Consider using `ExtractDouble()` for that.
-	 */
-	inline chain Int(int& out){
-		if(end())	return *this;
-		string buf;
-		Extract(buf,Delimiters::Int);
-		try{
-			out=std::stoi(buf);
-		}catch(std::invalid_argument& xpt){
-			xptStrUtil.Throw(xpt::PARSING,
-				"Unable to parse '{}' into int\n"
-				"what() of stoi: {}",buf,xpt.what());
-		}
-		return *this;
-	}
-	/// @brief Works literally 
-	inline chain Double(double& out){
-		if(end())	return *this;
-		string buf;
-		Extract(buf,Delimiters::Double);
-		try{
-			out=std::stod(buf);
-		}catch(std::invalid_argument& xpt){
-			xptStrUtil.Throw(xpt::PARSING,
-				"Unable to parse '{}' into double\n"
-				"what() of stoi: {}",buf,xpt.what());
-		}
-		return *this;
-	}
-};
 
 } // namespace su
 namespace su=strutil;

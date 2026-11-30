@@ -5,10 +5,16 @@
 #include<string>
 #include<format>
 #include<functional>
+#include<concepts>
 
 namespace pc{
 /// @brief Unicode utility functions and constants for PClib.
 namespace unicode{
+template<typename T>
+concept CharacterType=
+	std::same_as<std::remove_cv_t<T>,char>||
+	std::same_as<std::remove_cv_t<T>,char16_t>||
+	std::same_as<std::remove_cv_t<T>,char32_t>;
 
 /// @brief Check if a UTF-16 code unit is a high surrogate (D800–DBFF).
 inline bool isHighSurrogate(char16_t ch)
@@ -169,7 +175,7 @@ void ForEachU16(std::u16string& utf16,std::function<void(std::u16string_view)> f
 }
 
 /// @brief Convert a UTF-8 encoded string to a UTF-16 encoded string. 
-std::u16string UTF8to16(const std::string_view utf8)
+std::u16string UTFto16(const std::string_view utf8)
 {
 	std::u16string utf16;
 	int size=utf8.size();
@@ -183,7 +189,7 @@ std::u16string UTF8to16(const std::string_view utf8)
 	return utf16;
 }
 /// @brief Convert a UTF-16 encoded string to a UTF-8 encoded string.
-std::string UTF16to8(const std::u16string_view utf16)
+std::string UTFto8(const std::u16string_view utf16)
 {
 	std::string utf8;
 	int size=utf16.size();
@@ -197,7 +203,7 @@ std::string UTF16to8(const std::u16string_view utf16)
 	return utf8;
 }
 /// @brief Convert a UTF-8 encoded string to a UTF-32 encoded string.
-std::u32string UTF8to32(const std::string_view utf8)
+std::u32string UTFto32(const std::string_view utf8)
 {
 	std::u32string utf32;
 	int size=utf8.size();
@@ -211,7 +217,7 @@ std::u32string UTF8to32(const std::string_view utf8)
 	return utf32;
 }
 /// @brief Convert a UTF-16 encoded string to a UTF-32 encoded string.
-std::u32string UTF16to32(const std::u16string_view utf16)
+std::u32string UTFto32(const std::u16string_view utf16)
 {
 	std::u32string utf32;
 	int size=utf16.size();
@@ -225,7 +231,7 @@ std::u32string UTF16to32(const std::u16string_view utf16)
 	return utf32;
 }
 /// @brief Convert a UTF-32 encoded string to a UTF-8 encoded string.
-std::string UTF32to8(const std::u32string_view utf32)
+std::string UTFto8(const std::u32string_view utf32)
 {
 	std::string utf8;
 	int size=utf32.size();
@@ -235,7 +241,7 @@ std::string UTF32to8(const std::u32string_view utf32)
 	return utf8;
 }
 /// @brief Convert a UTF-32 encoded string to a UTF-16 encoded string.
-std::u16string UTF32t16(const std::u32string_view utf32)
+std::u16string UTFto16(const std::u32string_view utf32)
 {
 	std::u16string utf16;
 	int size=utf32.size();
@@ -243,6 +249,19 @@ std::u16string UTF32t16(const std::u32string_view utf32)
 	for(int i=0;i<size;i++)
 		PushCode16(utf16,static_cast<uint32_t>(utf32[i]));
 	return utf16;
+}
+
+template<CharacterType TpFrom,CharacterType TpTo>
+inline std::basic_string<TpTo> Convert(const std::basic_string_view<TpFrom> str){
+	if constexpr(std::is_same_v<TpFrom,TpTo>)
+		return std::basic_string<TpTo>(str);
+	if constexpr(std::is_same_v<TpTo,char>)
+		return UTFto8(str);
+	else if constexpr(std::is_same_v<TpTo,char16_t>)
+		return UTFto16(str);
+	else if constexpr(std::is_same_v<TpTo,char32_t>)
+		return UTFto32(str);
+	return std::basic_string<TpTo>();
 }
 
 /**
@@ -268,11 +287,11 @@ inline void PutUTF(std::u16string s){
 }
 /// @brief Print a UTF-8 string to the console on Windows. 
 inline void PutUTF(std::string s){
-	PutUTF(UTF8to16(s));
+	PutUTF(UTFto16(s));
 }
 /// @brief Print a UTF-32 string to the console on Windows. 
 inline void PutUTF(std::u32string s){
-	PutUTF(UTF32t16(s));
+	PutUTF(UTFto16(s));
 }
 
 #define pcUNI_GETLINE_WIN_BUF 1024
@@ -283,7 +302,7 @@ std::string GetUTF(){
 	if(!Win32::ReadConsoleW(hIn,buf.data(),buf.size(),&charRead,NULL))
 		return "";
 	buf.resize(charRead);
-	return UTF16to8(buf);
+	return UTFto8(buf);
 }
 
 #elif defined(__linux__) || defined(__unix__) || defined(__APPLE__)
@@ -294,11 +313,11 @@ inline void PutUTF(std::string s){
 }
 /// @brief Print a UTF-16 string to the console on Unix-like systems.
 inline void PutUTF(std::u16string s){
-	std::cout<<UTF16to8(s);
+	std::cout<<UTFto8(s);
 }
 /// @brief Print a UTF-32 string to the console on Unix-like systems.
 inline void PutUTF(std::u32string s){
-	std::cout<<UTF32to8(s);
+	std::cout<<UTFto8(s);
 }
 
 /// @brief Getline from the console on Unix-like systems.
@@ -436,14 +455,14 @@ namespace uni=unicode;
 template<>
 struct std::formatter<std::u16string_view>:std::formatter<std::string_view>{
     auto format(const std::u16string_view& s,std::format_context& ctx)const{
-        return std::formatter<std::string_view>::format(pc::uni::UTF16to8(s),ctx);
+        return std::formatter<std::string_view>::format(pc::uni::UTFto8(s),ctx);
     }
 };
 /** @brief std::formatter for u32string */
 template<>
 struct std::formatter<std::u32string_view>:std::formatter<std::string_view>{
     auto format(const std::u32string_view& s,std::format_context& ctx)const{
-        return std::formatter<std::string_view>::format(pc::uni::UTF32to8(s),ctx);
+        return std::formatter<std::string_view>::format(pc::uni::UTFto8(s),ctx);
     }
 };
 /** @brief std::formatter for char16 */
@@ -452,7 +471,7 @@ struct std::formatter<char16_t>:std::formatter<std::string_view>{
     auto format(const char16_t& c,std::format_context& ctx)const{
 		std::u16string tmp;
 		tmp.push_back(c);
-        return std::formatter<std::string_view>::format(pc::uni::UTF16to8(tmp),ctx);
+        return std::formatter<std::string_view>::format(pc::uni::UTFto8(tmp),ctx);
     }
 };
 /** @brief std::formatter for char32 */
@@ -461,7 +480,7 @@ struct std::formatter<char32_t>:std::formatter<std::string_view>{
     auto format(const char32_t& c,std::format_context& ctx)const{
 		std::u32string tmp;
 		tmp.push_back(c);
-        return std::formatter<std::string_view>::format(pc::uni::UTF32to8(tmp),ctx);
+        return std::formatter<std::string_view>::format(pc::uni::UTFto8(tmp),ctx);
     }
 };
 
@@ -485,7 +504,7 @@ struct Serializer<std::u16string_view>{
 template<>
 struct Serializer<std::u32string_view>{
 	std::string encode(const std::u32string_view& u32str){
-		return "\""+pc::uni::EspaceString(pc::uni::UTF32to8(u32str))+"\"";
+		return "\""+pc::uni::EspaceString(pc::uni::UTFto8(u32str))+"\"";
 	}
 };
 } // namespace pc::json

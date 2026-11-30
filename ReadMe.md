@@ -147,4 +147,6 @@ git clone https://gitee.com/pcwqyy/PClib.git
 ## 26v10a
 - 新增 `pc::json::BasicValue` 类作为 `pc::json::Value` 与 `pc::json::Weak` 的基类
 - 将 [`Weak.hpp`](./src/Experimental/Weak.hpp) 中的实现改为将任意类型转为 `pc::json::Weak` 
+## 26v11a
+- 重写了 [`StrUtils.hpp`](./src/Utility/StrUtils.hpp)，增加了对宽字符的支持
 <!--记得改徽章的版本！-->

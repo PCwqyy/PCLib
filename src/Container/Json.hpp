@@ -270,6 +270,10 @@ public:
 		FormatTo(ctx);
 		return ctx.GetStr();
 	}
+
+	static BasicValue FromJson(std::string){
+		
+	}
 };
 
 class Value: public BasicValue<Value>{
