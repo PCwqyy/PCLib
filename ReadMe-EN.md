@@ -6,7 +6,7 @@
 
 <!-- 快照 blueviolet，正式版 green -->
 ![lang](https://img.shields.io/badge/Standard-C++23-yellow?logo=cplusplus)
-![version](https://img.shields.io/badge/Version-26v10a-blueviolet)
+![version](https://img.shields.io/badge/Version-26v11a-blueviolet)
 [![github](https://img.shields.io/badge/Github-PClib-blue?&logo=github)](https://github.com/PCwqyy/PCLib)
 [![gitee](https://img.shields.io/badge/Gitee-PClib-red?logo=gitee&color=%23C71D23)](https://gitee.com/pcwqyy/PClib)
 
@@ -153,5 +153,14 @@ Congratulations! 1.2.1 is finally released
 ## 26v10a
 - Added the `pc::json::BasicValue` class as the base class of `pc::json::Value` and `pc::json::Weak`
 - Changed the implementation in [`Weak.hpp`](./src/Experimental/Weak.hpp) to convert arbitrary types into `pc::json::Weak`
+## 26v11a
+- **Brought [`EnumLookup.hpp`](./src/Utility/EnumLookup.hpp) into the `pc` namespace**
+- **Renamed all constants in `pc::file::Mode`**
+- **Rewrote [`StrUtils.hpp`](./src/Utility/StrUtils.hpp)**, adding support for UTF-16 & UTF-32
+- **Renamed all `pc::unicode::UTFxxtoxx`-series functions to `UTFtoxx`**, and added the function `Convert<TpFrom, TpTo>`
+### New file [`Stream.hpp`](./src/Container/Stream.hpp)
+- Contains view versions of many `std::ios`-derived classes, with all interfaces wrapped as chainable
+- Planning to change the implementation of [`File.hpp`](./src/Utility/File.hpp) next
+- [TODO] No comments yet
 
 <!--记得改徽章的版本！-->

@@ -6,7 +6,7 @@
 
 <!-- 快照 blueviolet，正式版 green -->
 ![lang](https://img.shields.io/badge/标准-C++23-yellow?logo=cplusplus)
-![version](https://img.shields.io/badge/版本-26v10a-blueviolet)
+![version](https://img.shields.io/badge/版本-26v11a-blueviolet)
 [![github](https://img.shields.io/badge/Github-PClib-blue?&logo=github)](https://github.com/PCwqyy/PCLib)
 [![gitee](https://img.shields.io/badge/Gitee-PClib-red?logo=gitee&color=%23C71D23)](https://gitee.com/pcwqyy/PClib)
 
@@ -148,5 +148,13 @@ git clone https://gitee.com/pcwqyy/PClib.git
 - 新增 `pc::json::BasicValue` 类作为 `pc::json::Value` 与 `pc::json::Weak` 的基类
 - 将 [`Weak.hpp`](./src/Experimental/Weak.hpp) 中的实现改为将任意类型转为 `pc::json::Weak` 
 ## 26v11a
-- 重写了 [`StrUtils.hpp`](./src/Utility/StrUtils.hpp)，增加了对宽字符的支持
+- **将 [`EnumLookup.hpp`](./src/Utility/EnumLookup.hpp) 纳入 `pc` 命名空间**
+- **重命名了所有 `pc::file::Mode` 中的常量**
+- **重写了 [`StrUtils.hpp`](./src/Utility/StrUtils.hpp)**，增加了对 UTF-16&32 的支持
+- **重命名了所有 `pc::unicode::UTFxxtoxx` 系列函数**，改为 `UTFtoxx` ，并添加了函数 `Convert<TpFrom,TpTo>`
+### 新文件 [`Stream.hpp`](./src/Container/Stream.hpp)
+- 包含许多 `std::ios` 衍生类的视图版本，全部将接口包装为链式
+- 准备在接下来更改 [`File.hpp`](./src/Utility/File.hpp) 的实现
+- [TODO] 还没有注释
+
 <!--记得改徽章的版本！-->
