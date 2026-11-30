@@ -2,7 +2,7 @@
 
 dev/*
 test/*
-doc/*
+doc/api/*
 
 *.exe
 *.txt

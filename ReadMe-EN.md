@@ -14,74 +14,35 @@
 
 This is a personal C++ lib, and some features are only available on Windows.
 
+This is a personal C++ library with an assortment of miscellaneous features.
+
 ## Features
-- Text User Interface
-- Color computation
-- IO & file operations
+- Text interface and terminal tools
+- Color and ANSI control
+- String and Unicode handling
+- File and stream operations
 - ANSI escape
-- Unicode handling
+- JSON data structures
+- Containers and algorithms
+- Various utility classes
 - _Math support_
-- Container classes
-- (Windows) Web sockets
+- Exception handling
+- (Experimental) Strong/weak type interconversion
+- (Windows) TCP communication
 - (Windows) Console extensions
 - And more...
 
 ## Install
-Simply clone the repo and include header files.
-
-```bash
-git clone https://github.com/PCwqyy/PCLib.git
-git clone https://gitee.com/pcwqyy/PClib.git
-```
-
-Example:
-
-```cpp
-#include"/Utility/Ansi.hpp"
-```
-
-Please add `-I /path/to/pclib/src` into compiling arguments.
-
+See in [FAQ](./doc/FAQ-EN.md#how-to-contribute)
 ## Demonstrantions
 See [here](./demo/).
-
 ## Contact
-The author is a Chinese high school student who is not so good at English, so please forgive him when you find that he made some stupid mistakes (commonly misspellings).
-
-~~Maybe I sound too formal to native speakers. If so, I apologize - it's just how we were taught English in Chinese high schools.~~
-
 Email: w123567910@outlook.com  
 Blogs: [www.cnblogs.com/PCwqyy](https://www.cnblogs.com/PCwqyy)
-
 ## License
 The project uses [MIT License](https://opensource.org/licenses/MIT).
-
-## Contributing
-Any contribution is welcome! You can take part through the methods below:
-1. Submit issues to report a bug or suggest a new feature
-2. Submit pull requests to fix issues
-3. Improve documents
-
-## Version Numbering
-So, how the hell did version numbering work?
-
-- For **release versions**:
-  - Use the format `1.X.Y`
-  - `X` = major version number
-  - `Y` = minor version number; if `Y` is 0, it is omitted
-  - Example: `1.2` `1.1.7`
-
-- For **pre-release versions**  
-  Add `rcZ` after `1.X.Y`
-
-- For **snapshot versions**:
-  - Use the format `YYvZZX` ~~inspired by Mojang's scheme~~
-  - `YY` = year (two digits)
-  - `ZZ` = major snapshot number within the year
-  - `X` = minor snapshot number within the major snapshot
-    - Assigned alphabetically (a, b, c, ...)
-    - If the snapshot is broken or non‑runnable, mark it with `q`, `qq`, `q3`, `q4`, ... (such snapshots usually do not include a README)
-  - Examples: `24v3a`, `25v15e`, `26v1q`, `24v5qq`, `24v5q5`
+## FAQ
+Click [here](./doc/FAQ-EN.md)
 
 # PClib 1.2.1
 - Auto-synchronized data container `SyncedData`
@@ -100,7 +61,7 @@ So, how the hell did version numbering work?
 | Modularize all libraries | 1.2.5 | |
 | Refactor the TUI library into a DOM structure | 1.3 | TUI |
 # Change Log
-[History](ChangeLogHistory-EN.md)
+[History](./doc/ChangeLogHistory-EN.md)
 
 ## 26v1a
 - Significantly revised [`Exception.hpp`](./src/Exception.hpp)  
