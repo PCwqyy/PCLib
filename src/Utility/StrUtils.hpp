@@ -47,25 +47,28 @@ struct DelimJudger{
 namespace BasicDelimiters{
 template<typename TpC>
 using string_view=std::basic_string_view<TpC>;
+/// @brief Split by whitespace
 template<typename TpC>
 inline constexpr DelimJudger<TpC> Word={
 	+[](TpC ch,string_view<TpC>)constexpr{
 		return cctype::isSpace(ch);
 	}
 };
+/// @brief Split by non-alphanumeric and non-underscore
 template<typename TpC>
 inline constexpr DelimJudger<TpC> Name={
 	+[](TpC ch,string_view<TpC>)constexpr{
 		return !cctype::isAlnum(ch)&&ch!=TpC('_');
 	}
 };
+/// @brief Split by line breaks
 template<typename TpC>
 inline constexpr DelimJudger<TpC> Line={
 	+[](TpC a,string_view<TpC>)constexpr{
 		return a==TpC('\r')||a==TpC('\n');
 	}
 };
-
+/// @brief Split by non-digit and non-sign
 template<typename TpC>
 inline constexpr DelimJudger<TpC> Int={
 	+[](TpC a,string_view<TpC>)constexpr{
@@ -73,6 +76,7 @@ inline constexpr DelimJudger<TpC> Int={
 			!cctype::isDigit(a)&&a!=TpC('-')&&a!=TpC('+');
 	}
 };
+/// @brief Split by non-digit and non-sign and non-dot
 template<typename TpC>
 inline constexpr DelimJudger<TpC> Double={
 	+[](TpC a,string_view<TpC>)constexpr{
@@ -80,7 +84,7 @@ inline constexpr DelimJudger<TpC> Double={
 			!cctype::isDigit(a)&&a!=TpC('-')&&a!=TpC('+')&&a!=TpC('.');
 	}
 };
-// Factory
+/// @brief A factory to generate a delimiter judger judging by a list of chars 
 template<typename TpC>
 constexpr DelimJudger<TpC> List(string_view<TpC> str){
 	return DelimJudger<TpC>{
@@ -167,12 +171,15 @@ inline bool BasicIsEmpty(std::basic_string_view<TpC> str){
 			return false;
 	return true;
 }
+/// @brief Check if a string is empty (contains only whitespace)
 inline bool isEmpty(std::string_view str){
 	return BasicIsEmpty<char>(str);
 }
+/// @brief Check if a string is empty (contains only whitespace)
 inline bool isEmpty(std::u16string_view str){
 	return BasicIsEmpty<char16_t>(str);
 }
+/// @brief Check if a string is empty (contains only whitespace)
 inline bool isEmpty(std::u32string_view str){
 	return BasicIsEmpty<char32_t>(str);
 }
@@ -207,7 +214,7 @@ std::vector<std::basic_string<TpC>> BasicSplit(
 inline std::vector<std::string> Split(std::string_view str,DelimJudger<char> delim){
 	return BasicSplit<char>(str,delim);
 }
-/// @brief Split string with delimiters
+/// @brief Split string with delimiters list
 inline std::vector<std::string> Split(std::string_view str,std::string_view delim){
 	return BasicSplit<char>(str,Delim::List(delim));
 }
@@ -221,7 +228,7 @@ inline std::vector<std::string> Split(std::string_view str)
 inline std::vector<std::u16string> Split(std::u16string_view str,DelimJudger<char16_t> delim){
 	return BasicSplit<char16_t>(str,delim);
 }
-/// @brief Split string with delimiters
+/// @brief Split string with delimiters list
 inline std::vector<std::u16string> Split(std::u16string_view str,std::u16string_view delim){
 	return BasicSplit<char16_t>(str,Delim16::List(delim));
 }
@@ -243,14 +250,17 @@ inline std::vector<std::u32string> Split(std::u32string_view str,std::u32string_
 inline std::vector<std::u32string> Split(std::u32string_view str)
 	{return BasicSplit<char32_t>(str,Delim32::Word);}
 
+/// @brief Convert string to lowercase
 std::string ToLowercase(std::string str){
 	for(char &ch:str)	ch=tolower(ch);
 	return str;
 }
+/// @brief Convert string to uppercase
 std::string ToUppercase(std::string str){
 	for(char &ch:str)	ch=toupper(ch);
 	return str;
 }
+/// @brief Capitalize the first letter of a string
 std::string Capitalize(std::string str){
 	if(str.length()>0)	str[0]=toupper(str[0]);
 	return str;

@@ -6,7 +6,7 @@
 
 <!-- 快照 blueviolet，正式版 green -->
 ![lang](https://img.shields.io/badge/标准-C++23-yellow?logo=cplusplus)
-![version](https://img.shields.io/badge/版本-26v11a-blueviolet)
+![version](https://img.shields.io/badge/版本-26v12a-blueviolet)
 [![github](https://img.shields.io/badge/Github-PClib-blue?&logo=github)](https://github.com/PCwqyy/PCLib)
 [![gitee](https://img.shields.io/badge/Gitee-PClib-red?logo=gitee&color=%23C71D23)](https://gitee.com/pcwqyy/PClib)
 
@@ -118,6 +118,8 @@
 ### 新文件 [`Stream.hpp`](./src/Container/Stream.hpp)
 - 包含许多 `std::ios` 衍生类的视图版本，全部将接口包装为链式
 - 准备在接下来更改 [`File.hpp`](./src/Utility/File.hpp) 的实现
-- [TODO] 还没有注释
+- ~~[TODO] 还没有注释~~ 已完成
+## 26v12a
+- 完成 [`Stream.hpp`](./src/Container/Stream.hpp) 的测试工作，补全了注释
 
 <!--记得改徽章的版本！-->

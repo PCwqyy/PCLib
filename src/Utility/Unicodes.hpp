@@ -174,19 +174,19 @@ void ForEachU16(std::u16string& utf16,std::function<void(std::u16string_view)> f
 	}
 }
 
-/// @brief Convert a UTF-8 encoded string to a UTF-16 encoded string. 
-std::u16string UTFto16(const std::string_view utf8)
+/// @brief Fallback for not converting 
+std::string UTFto8(const std::string_view utf8){
+	return std::string(utf8);
+}
+/// @brief Convert a UTF-32 encoded string to a UTF-8 encoded string.
+std::string UTFto8(const std::u32string_view utf32)
 {
-	std::u16string utf16;
-	int size=utf8.size();
-	utf16.reserve(size);
-	for(int i=0;i<size;)
-	{
-		auto [codepoint,bytes]=Char8CodeAt(utf8,i);
-		i+=bytes;
-		PushCode16(utf16,codepoint);
-	}
-	return utf16;
+	std::string utf8;
+	int size=utf32.size();
+	utf8.reserve(size*4);
+	for(int i=0;i<size;i++)
+		PushCode8(utf8,static_cast<uint32_t>(utf32[i]));
+	return utf8;
 }
 /// @brief Convert a UTF-16 encoded string to a UTF-8 encoded string.
 std::string UTFto8(const std::u16string_view utf16)
@@ -201,6 +201,38 @@ std::string UTFto8(const std::u16string_view utf16)
 		PushCode8(utf8,codepoint);
 	}
 	return utf8;
+}
+/// @brief Fallback for not converting
+std::u16string UTFto16(const std::u16string_view utf16){
+	return std::u16string(utf16);
+}
+/// @brief Convert a UTF-32 encoded string to a UTF-16 encoded string.
+std::u16string UTFto16(const std::u32string_view utf32)
+{
+	std::u16string utf16;
+	int size=utf32.size();
+	utf16.reserve(size*2);
+	for(int i=0;i<size;i++)
+		PushCode16(utf16,static_cast<uint32_t>(utf32[i]));
+	return utf16;
+}
+/// @brief Convert a UTF-8 encoded string to a UTF-16 encoded string. 
+std::u16string UTFto16(const std::string_view utf8)
+{
+	std::u16string utf16;
+	int size=utf8.size();
+	utf16.reserve(size);
+	for(int i=0;i<size;)
+	{
+		auto [codepoint,bytes]=Char8CodeAt(utf8,i);
+		i+=bytes;
+		PushCode16(utf16,codepoint);
+	}
+	return utf16;
+}
+/// @brief Fallback for not converting
+std::u32string UTFto32(const std::u32string_view utf32){
+	return std::u32string(utf32);
 }
 /// @brief Convert a UTF-8 encoded string to a UTF-32 encoded string.
 std::u32string UTFto32(const std::string_view utf8)
@@ -230,38 +262,20 @@ std::u32string UTFto32(const std::u16string_view utf16)
 	}
 	return utf32;
 }
-/// @brief Convert a UTF-32 encoded string to a UTF-8 encoded string.
-std::string UTFto8(const std::u32string_view utf32)
-{
-	std::string utf8;
-	int size=utf32.size();
-	utf8.reserve(size*4);
-	for(int i=0;i<size;i++)
-		PushCode8(utf8,static_cast<uint32_t>(utf32[i]));
-	return utf8;
-}
-/// @brief Convert a UTF-32 encoded string to a UTF-16 encoded string.
-std::u16string UTFto16(const std::u32string_view utf32)
-{
-	std::u16string utf16;
-	int size=utf32.size();
-	utf16.reserve(size*2);
-	for(int i=0;i<size;i++)
-		PushCode16(utf16,static_cast<uint32_t>(utf32[i]));
-	return utf16;
-}
 
 template<CharacterType TpFrom,CharacterType TpTo>
 inline std::basic_string<TpTo> Convert(const std::basic_string_view<TpFrom> str){
-	if constexpr(std::is_same_v<TpFrom,TpTo>)
-		return std::basic_string<TpTo>(str);
-	if constexpr(std::is_same_v<TpTo,char>)
+	using TpChFrom=std::remove_cv_t<TpFrom>;
+	using TpChTo=std::remove_cv_t<TpTo>;
+	if constexpr(std::is_same_v<TpChFrom,TpChTo>)
+		return std::basic_string<TpChTo>(str);
+	if constexpr(std::is_same_v<TpChTo,char>)
 		return UTFto8(str);
-	else if constexpr(std::is_same_v<TpTo,char16_t>)
+	else if constexpr(std::is_same_v<TpChTo,char16_t>)
 		return UTFto16(str);
-	else if constexpr(std::is_same_v<TpTo,char32_t>)
+	else if constexpr(std::is_same_v<TpChTo,char32_t>)
 		return UTFto32(str);
-	return std::basic_string<TpTo>();
+	return std::basic_string<TpChTo>();
 }
 
 /**

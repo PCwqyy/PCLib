@@ -6,7 +6,7 @@
 
 <!-- 快照 blueviolet，正式版 green -->
 ![lang](https://img.shields.io/badge/Standard-C++23-yellow?logo=cplusplus)
-![version](https://img.shields.io/badge/Version-26v11a-blueviolet)
+![version](https://img.shields.io/badge/Version-26v12a-blueviolet)
 [![github](https://img.shields.io/badge/Github-PClib-blue?&logo=github)](https://github.com/PCwqyy/PCLib)
 [![gitee](https://img.shields.io/badge/Gitee-PClib-red?logo=gitee&color=%23C71D23)](https://gitee.com/pcwqyy/PClib)
 
@@ -122,6 +122,8 @@ Congratulations! 1.2.1 is finally released
 ### New file [`Stream.hpp`](./src/Container/Stream.hpp)
 - Contains view versions of many `std::ios`-derived classes, with all interfaces wrapped as chainable
 - Planning to change the implementation of [`File.hpp`](./src/Utility/File.hpp) next
-- [TODO] No comments yet
+- ~~[TODO] No comments yet~~ Completed
+## 26v12a
+- Completed testing for [`Stream.hpp`](./src/Container/Stream.hpp) and filled in the comments
 
 <!--记得改徽章的版本！-->
