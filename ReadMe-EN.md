@@ -17,7 +17,7 @@ This is a personal C++ lib, and some features are only available on Windows.
 This is a personal C++ library with an assortment of miscellaneous features.
 
 ## Features
-- Text interface and terminal tools
+- *Text interface and terminal tools*
 - Color and ANSI control
 - String and Unicode handling
 - File and stream operations
@@ -25,9 +25,9 @@ This is a personal C++ library with an assortment of miscellaneous features.
 - JSON data structures
 - Containers and algorithms
 - Various utility classes
-- _Math support_
+- *Math support*
 - Exception handling
-- (Experimental) Strong/weak type interconversion
+- *(Experimental) Strong/weak type interconversion*
 - (Windows) TCP communication
 - (Windows) Console extensions
 - And more...
@@ -44,11 +44,13 @@ The project uses [MIT License](https://opensource.org/licenses/MIT).
 ## FAQ
 Click [here](./doc/FAQ-EN.md)
 
-# PClib 1.2.1
-- Auto-synchronized data container `SyncedData`
-- Tagged error handling `pc::Exception`
-- Multiple file type support `pc::File`
-- **Removed all relative `#include`s, switched to absolute path addressing**
+# PClib 1.2.2 (Snapshot Phase)
+- Chainable stream views
+- *Chainable file streams*
+- JSON object container
+- *JSON parser*
+- (Experimental) Reflection-based *interconversion* between weak and strong JSON types
+- *(Experimental) Reflection serializer*
 
 ### In development...
 | Feature | Planned Version | Sublibrary |

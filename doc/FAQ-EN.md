@@ -1,5 +1,7 @@
 # Frequently Asked Questions
 
+[中文](FAQ.md)
+
 #### How to install?
 Simply clone the repo and include header files.
 ```bash
@@ -58,3 +60,7 @@ The author is a Chinese high school senior (and an atheist)  who is not so good 
     - Assigned alphabetically (a, b, c, ...)
     - If the snapshot is broken or non‑runnable, mark it with `q`, `qq`, `q3`, `q4`, ... (such snapshots usually do not include a README)
   - Examples: `24v3a`, `25v15e`, `26v1q`, `24v5qq`, `24v5q5`
+
+#### Why are some items in the feature list italicized?
+Either they aren't robust enough to be really usable, or they aren't finished yet.
+~~Simply put, they're there to pad the list~~
