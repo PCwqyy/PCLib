@@ -6,7 +6,7 @@
 
 <!-- 快照 blueviolet，正式版 green -->
 ![lang](https://img.shields.io/badge/标准-C++23-yellow?logo=cplusplus)
-![version](https://img.shields.io/badge/版本-26v12a-blueviolet)
+![version](https://img.shields.io/badge/版本-26v13a-blueviolet)
 [![github](https://img.shields.io/badge/Github-PClib-blue?&logo=github)](https://github.com/PCwqyy/PCLib)
 [![gitee](https://img.shields.io/badge/Gitee-PClib-red?logo=gitee&color=%23C71D23)](https://gitee.com/pcwqyy/PClib)
 
@@ -124,5 +124,9 @@
 - ~~[TODO] 还没有注释~~ 已完成
 ## 26v12a
 - 完成 [`Stream.hpp`](./src/Container/Stream.hpp) 的测试工作，补全了注释
-
+## 26v13a
+- 重写了 [`Ansi.hpp`](./src/Utility/Ansi.hpp) 中解析的部分
+- 修复了 [`Color.hpp`](./src/Container/Color.hpp) 中的错误
+### 新文件 [`Parser.hpp`](./src/Utility/Parser.hpp)
+- 工具性流式解析器基类，用于被继承
 <!--记得改徽章的版本！-->

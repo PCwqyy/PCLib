@@ -1,15 +1,22 @@
 #pragma once
 #define PCL_ANSI
 
-#include<format>
 #include<string>
+#include<format>
 #include<print>
-#include<deque>
-#include<regex>
+#include<vector>
 
+#include"Exception.hpp"
+#include"Container/Color.hpp"
+#include"Utility/Parser.hpp"
+
+namespace pc{
+namespace ansi{
+
+inline const Exceptioner xptParse{"Ansi.parse"};
 
 /// @brief Reset all ansi style
-inline void ResetAnsiStyle()
+inline void ResetStyle()
 	{std::print("\e[0m");return;}
 /// @brief Move cursor to horizontal `x` and vertical `y`
 inline void CursorGoto(short x,short y)
@@ -18,301 +25,297 @@ inline void CursorGoto(short x,short y)
 inline void CursorOffset(short x,short y)
 {
 	char op;
-	if(x!=0)
-	{
+	if(x!=0){
 		if(x>0)			op='C';
 		else if(x<0)	op='D',x=-x;
 		std::print("\e[{}{}",x,op);
 	}
-	if(y!=0)
-	{
+	if(y!=0){
 		if(y>0)			op='B';
 		else if(y<0)	op='A',y=-y;
 		std::print("\e[{}{}",y,op);
 	}
 }
 /// @brief Clear the line where the cursor is
-inline void ClearCurrentLine()
-	{std::print("\e[2K");return;}
+inline void ClearCurrentLine(){
+	std::print("\e[2K");
+}
 /** @brief Fill the visible screen with white spaces.
  *  The overflowed content won't be effected */
-inline void ClearWholeScreen()
-	{std::print("\e[2J");return;}
+inline void ClearWholeScreen(){
+	std::print("\e[2J");
+}
 /** @brief Save the current position of the cursor.
  *  Later you can use `RestoreCursorPos()` to restore this position. */
-inline void SaveCurrentCursorPos()
-	{std::print("\e[2s");return;}
+inline void SaveCurrentCursorPos(){
+	std::print("\e[2s");
+}
 /** @brief Set position of the cursor to where you use
  *  `SaveCurrentCursorPos()`. */
-inline void RestoreCursorPos()
-	{std::print("\e[2u");return;}
+inline void RestoreCursorPos(){
+	std::print("\e[2u");
+}
 /// @brief Let the cursor invisible.
-inline void HideCursor()
-	{std::print("\e[?25l");return;}
+inline void HideCursor(){
+	std::print("\e[?25l");
+}
 /// @brief Let the cursor visible.
-inline void ShowCursor()
-	{std::print("\e[?25h");return;}
+inline void ShowCursor(){
+	std::print("\e[?25h");
+}
 /// @brief Modify the title of the console (or terminal).
-inline void SetConsoleTitle(std::string title)
-	{std::print("\e]0;{}\a",title);return;}
+inline void SetConsoleTitle(std::string title){
+	std::print("\e]0;{}\a",title);
+}
 /// @brief Set the foreground color.
-#ifdef PCL_COLOR
-#include"Container/Color.hpp"
-inline void SetForegroundColor(Color col)
-{
+inline void SetForegroundColor(Color col){
 	if(col.Transparent())	return;
 	std::print("\e[38;2;{};{};{}m",col.R,col.G,col.B);
 }
 /// @brief Set the background color.
-inline void SetBackgroundColor(Color col)
-{
+inline void SetBackgroundColor(Color col){
 	if(col.Transparent())	return;
 	std::print("\e[48;2;{};{};{}m",col.R,col.G,col.B);
 }
-#endif
-namespace pcpri
-{
-	int string2int(std::string a)
-	{
-		int l=a.length(),ans=0;
-		for(int i=0;i<l;i++)
-			ans*=10,
-			ans+=a[i]-'0';
-		return ans;
-	}
-}
 
-#define pcANSI_MARKER_CHAR '%'
-#define pcANSI_END_REGION '/'
-#define pcANSI_BOLD 'b'
-#define pcANSI_COLOR_8 'q'
-#define pcANSI_COLOR_256 'c'
-#define pcANSI_COLOR_BACK 'b'
-#define pcANSI_COLOR_FORE 'f'
-#define pcANSI_DARKEN 'd'
-#define pcANSI_GRAY 'g'
-#define pcANSI_INVERT '!'
-#define pcANSI_ITALIC 'i'
-#define pcANSI_LINK 'l'
-#define pcANSI_STRIKETHROUGH 's'
-#define pcANSI_TWINKLE 't'
-#define pcANSI_UNDERLINE 'u'
-#ifdef PCL_COLOR
-	#define pcANSI_COLOR_TRUE 'C'
-#endif
+constexpr char MARKER_CHAR='%';
+constexpr char END_REGION='/';
+constexpr char BOLD='b';
+constexpr char COLOR_8='8';
+constexpr char COLOR_256='c';
+constexpr char COLOR_TRUE='C';
+constexpr char COLOR_BACK='b';
+constexpr char COLOR_FORE='f';
+constexpr char DARKEN='d';
+constexpr char GRAY='g';
+constexpr char INVERT='!';
+constexpr char ITALIC='i';
+constexpr char LINK='l';
+constexpr char RESET='r';
+constexpr char STRIKETHROUGH='s';
+constexpr char TWINKLE='t';
+constexpr char UNDERLINE='u';
 
-namespace pcpri
+class Parser: public ParserBase
 {
-	std::string parseSimpleMark(char mark)
-	{
-		switch(mark)
-		{
-		case pcANSI_MARKER_CHAR:
-			return std::format("{}",pcANSI_MARKER_CHAR);
-		case pcANSI_END_REGION:
-			return "\e[0m";
-		case pcANSI_BOLD:
-			return "\e[1m";
-		case pcANSI_GRAY:
-			return "\e[2m";
-		case pcANSI_ITALIC:
-			return "\e[3m";
-		case pcANSI_UNDERLINE:
-			return "\e[4m";
-		case pcANSI_TWINKLE:
-			return "\e[5m";
-		case pcANSI_INVERT:
-			return "\e[7m";
-		case pcANSI_DARKEN:
-			return "\e[8m";
-		case pcANSI_STRIKETHROUGH:
-			return "\e[9m";
-		default:
-			return std::format("{}",pcANSI_MARKER_CHAR);
-		}
-	}
-	int parseMark(std::string& res,std::string input,int len,int i,bool close=false)
-	{
-		std::string link,text;
-		int temp1=0,temp2=0;
-#ifdef PCL_COLOR
-		Color col;
-#endif
-		switch(input[i])
-		{
-		break;case pcANSI_LINK:
-			if(input[++i]!='[')	break;	i++;
-			for(;i<len&&input[i]!=']';i++)
-				text+=input[i];
-			if(input[++i]!='(')	break;	i++;
-			for(;i<len&&input[i]!=')';i++)
-				link+=input[i];
-			res+=std::format("\e]8;;{0}\e{2}{1}\e]8;;\e{2}",
-				link,text,close?"\\\a":"\\");
-		break;case pcANSI_COLOR_8:
-			i++;
-			if(input[i]==pcANSI_COLOR_BACK)	temp1=40;
-			if(input[i]==pcANSI_COLOR_FORE)	temp1=30;
-			res+=std::format("\e[{}{}",
-				temp1+input[++i]-'0',close?"m\a":"m");				
-		break;case pcANSI_COLOR_256:
-			temp2=0;i++;
-			if(input[i]==pcANSI_COLOR_BACK)	temp1=48;
-			if(input[i]==pcANSI_COLOR_FORE)	temp1=38;
-			if(input[++i]!='[')	break;	i++;
-			for(;i<len&&input[i]!=']';i++)
-				temp2*=10,temp2+=input[i]-'0';
-			res+=std::format("\e[{};5;{}{}",
-				temp1,temp2,close?"m\a":"m");
-#ifdef PCL_COLOR
-		break;case pcANSI_COLOR_TRUE:
-			i++;
-			if(input[i]==pcANSI_COLOR_BACK)	temp1=48;
-			if(input[i]==pcANSI_COLOR_FORE)	temp1=38;
-			if(input[++i]!='[')	break;	i++;
-			for(;i<len&&input[i]!=']';i++)
-				text+=input[i];
-			col=Color(text);
-			if(col.Transparent())
-				break;
-			res+=std::format("\e[{};2;{};{};{}{}",
-				temp1,col.R,col.G,col.B,close?"m\a":"m");
-#endif
-		break;default:
-			res+=parseSimpleMark(input[i])+(close?"\a":"");
-		break;}
-		return i;
-	}
-}
-
-/**
- * @brief Parse a ANSI format string to ESC string.
- * @param input the string to parse
- * @param close Add a `\a` char in the end of ESC.
- * Don't use this unless you KNOW what you are doing.
- */
-std::string AnsiParse(std::string input,bool close=false)
-{
-	std::string res,link,text;
-	std::deque<std::string> fmt;
-	int len=input.length(),last,temp1,temp2;
-	for(int i=0;i<len;i++)
-		if(input[i]==pcANSI_MARKER_CHAR&&i!=len-1)
-		{
-			i++;last=i;
-			if(input[i]!=pcANSI_END_REGION)
-			{
-				i=pcpri::parseMark(res,input,len,i,close);
-				fmt.push_back(input.substr(last,i-last+1));
+public:
+	enum class Mode{
+		/** @brief to parse ansi switches */
+		PARSE,
+		/** @brief to remove ansi switches */
+		CLEAR
+	};
+private:
+	std::vector<std::string> stack;
+	bool closed=true;	// 延后的 `%/` 是否已经处理
+	Mode parseMode;
+public:
+	Parser(std::string_view s,Mode md=Mode::PARSE)
+		:ParserBase(s,ansi::xptParse),parseMode(md){}
+	/// @brief Do work 
+	std::string Parse(){
+		std::string ans,one;
+		while(!eof())
+			if(peek()==MARKER_CHAR){
+				one.clear();	eat();
+				if(peek()!=END_REGION)	lazyRegion(ans);
+				switch(peek()){
+				case MARKER_CHAR:
+					one=std::string(1,MARKER_CHAR);		break;
+				case END_REGION:	endRegion();		break;
+				case RESET:
+					one="\e[0m",stack.clear();			break;
+				case LINK:			one=doLink();		break;
+				case COLOR_8:		one=doColor8();		break;
+				case COLOR_256:		one=doColor256();	break;
+				case COLOR_TRUE:	one=doColorTrue();	break;
+				default:			one=doSwitch();		break;
+				}
+				if(parseMode==Mode::PARSE)	ans+=one;
+				else	/* do nothing */;
 			}
 			else
-			{
-				res+=pcpri::parseSimpleMark(pcANSI_END_REGION)+(close?"\a":"");
-				if(!fmt.empty())
-					fmt.pop_back();
-				for(auto j:fmt)
-					pcpri::parseMark(res,j,j.size(),0,close);
-			}
+				lazyRegion(ans),
+				ans.push_back(get());
+		return ans;
+	}
+private:
+	std::string& doSwitch(){
+		switch(peek()){
+		case BOLD:			stack.emplace_back("\e[1m");		break;
+		case GRAY:			stack.emplace_back("\e[2m");		break;
+		case ITALIC:		stack.emplace_back("\e[3m");		break;
+		case UNDERLINE:		stack.emplace_back("\e[4m");		break;
+		case TWINKLE:		stack.emplace_back("\e[5m");		break;
+		case INVERT:		stack.emplace_back("\e[7m");		break;
+		case DARKEN:		stack.emplace_back("\e[8m");		break;
+		case STRIKETHROUGH:	stack.emplace_back("\e[9m");		break;
+		default:	fail("unknown switch '{}{}'",MARKER_CHAR,peek());
 		}
-		else	res+=input[i];
-	return res;
-}
+		eat();
+		return stack.back();
+	}
+	std::string doLink(){
+		expect(LINK);
+		expect('[');
+		std::string text=until(']');
+		expect('(');
+		std::string link=until(')');
+		return std::format("\e]8;;{}\e\\{}\e]8;;\e\\",link,text);
+	}
+	int doColorNumber(int max){
+		int color;
+		expect('[');
+		std::string c=until(']');
+		try{
+			color=std::stoi(c);
+			if(color>=max||color<0)
+				throw 114514; // throwing random things
+		}catch(...){
+			fail("invalid color-{} code '{}'",max,c);
+		}
+		return color;
+	}
+	std::string& doColor8(){
+		expect(COLOR_8);
+		int code;
+		if(peek()==COLOR_BACK)		code=40,eat();
+		else if(peek()==COLOR_FORE)	code=30,eat();
+		else	fail("except '{}'/'{}' after '{}{}', but {} read.",
+			COLOR_FORE,COLOR_BACK,MARKER_CHAR,COLOR_8,peek());
+		code+=doColorNumber(8);
+		stack.emplace_back(std::format("\e[{}m",code));
+		return stack.back();
+	}
+	std::string& doColor256(){
+		expect(COLOR_256);
+		int mode;
+		if(peek()==COLOR_BACK)		mode=48,eat();
+		else if(peek()==COLOR_FORE)	mode=38,eat();
+		else	fail("except '{}'/'{}' after '{}{}', but {} read.",
+			COLOR_FORE,COLOR_BACK,MARKER_CHAR,COLOR_256,peek());
+		stack.emplace_back(std::format(
+			"\e[{};5;{}m",mode,doColorNumber(256)));
+		return stack.back();
+	}
+	std::string& doColorTrue(){
+		expect(COLOR_TRUE);
+		int mode;Color col;
+		if(peek()==COLOR_BACK)		mode=48,eat();
+		else if(peek()==COLOR_FORE)	mode=38,eat();
+		else	fail("except '{}'/'{}' after '{}{}', but {} read.",
+			COLOR_FORE,COLOR_BACK,MARKER_CHAR,COLOR_TRUE,peek());
+		expect('[');
+		try{col=until(']');}
+		catch(Exception& xpt){
+			xpt.HandleIf("Color",[this](Exception& xpt){
+				this->fail("caused by {}",xpt.what());
+			});
+		}
+		if(col.Transparent())	fail("transparent color recieved");
+		stack.emplace_back(std::format(
+			"\e[{};2;{};{};{}m",mode,col.R,col.G,col.B));
+		return stack.back();
+	}
+	std::string restoreSequence(){
+		std::string ans="\e[0m";
+		for(std::string& s:stack)	ans+=s;
+		return ans;
+	}
+	inline void endRegion(){
+		expect(END_REGION);
+		if(stack.empty())
+			fail("Region closed with out opening");
+		stack.pop_back();
+		closed=false;
+	}
+	inline void lazyRegion(std::string& ans){
+		if(parseMode==Mode::CLEAR)	return;
+		if(closed)	return;
+		ans+=restoreSequence();
+		closed=true;
+	}
+};
 
 /// @brief Parse ansi after formatting
 template<typename ...Tps>
-inline void AnsiPrintA(std::string fmt,Tps ...args){
-	std::print("{}",AnsiParse(std::vformat(fmt,std::make_format_args(args...))));
-	ResetAnsiStyle();
+inline void PrintA(std::string fmt,Tps ...args){
+	std::print("{}",Parser(
+		std::vformat(fmt,std::make_format_args(args...))
+	).Parse());
+	ResetStyle();
 }
 /// @brief Parse ansi before formatting
 template<typename ...Tps>
-inline void AnsiPrintB(std::string fmt,Tps ...args){
-	std::print("{}",std::vformat(AnsiParse(fmt),std::make_format_args(args...)));
-	ResetAnsiStyle();
+inline void PrintB(std::string fmt,Tps ...args){
+	std::print("{}",std::vformat(
+		Parser(fmt).Parse(),
+		std::make_format_args(args...))
+	);
+	ResetStyle();
 }
 
-/// @brief Using `AnsiPrintA()`
+/// @brief Using `PrintA()`
 template<typename ...Tps>
-inline void AnsiPosPrintA(short x,short y,std::string ftm,Tps...Args){
+inline void PosPrintA(short x,short y,std::string ftm,Tps...Args){
 	CursorGoto(x,y);
-	AnsiPrintA(ftm,Args...);
-	ResetAnsiStyle();
+	PrintA(ftm,Args...);
+	ResetStyle();
 }
-/// @brief Using `AnsiPrintB()`
+/// @brief Using `PrintB()`
 template<typename ...Tps>
-inline void AnsiPosPrintB(short x,short y,std::string ftm,Tps...Args){
+inline void PosPrintB(short x,short y,std::string ftm,Tps...Args){
 	CursorGoto(x,y);
-	AnsiPrintB(ftm,Args...);
-	ResetAnsiStyle();
+	PrintB(ftm,Args...);
+	ResetStyle();
 }
 
+/// @brief Remove all the ansi switches
+inline std::string Clean(std::string s){
+	return Parser(s,Parser::Mode::CLEAR).Parse();
+};
 
-#ifdef ALWAYS_PARSE_BEFORE
-#define AnsiPrint AnsiPrintB
-#define AnsiPosPrint AnsiPosPrintB
-#else
+} // namespace ansi
+
 /**
- * @brief Print an ansi string
+ * @brief Print an ansi string.
+ * This function is an alias for `ansi::PrintA`
+ * @warning Will parse ansi switches before formatting. 
+ * Use `ansi::PrintB` if you want to parse the formatted string
+ * @note
+ * #### Switches
+ * ```text
+ * %/ END_REGION	%b BOLD		%d DARKEN
+ * %g GRAY		%! INVERT	%i ITALIC
+ * %l LINK		%r RESET	%s STRIKETHROUGH
+ * %t TWINKLE	%u UNDERLINE
  * ```
- * %/	END_REGION
- * %b	BOLD
- * %d	DARKEN
- * %g	GRAY
- * %!	INVERT
- * %i	ITALIC
- * %l	LINK
- * %s	STRIKETHROUGH
- * %t	TWINKLE
- * %u	UNDERLINE
- * ```
- * For colors: 
- * ```
- * %<mode><back/foreground>[<color>]
+ * #### Colors
+ * ```text
+ * <mode><back/foreground>[<color>]
  * <mode>:
- * 	q	8-color
- * 	c	256-color
- * 	C	true-color //if Color.hpp is included
- * 		In this mode, <color> could be:
- * 		- RRGGBB (e.g. #20c0ff)
- * 		- RGB (e.g. #0f6)
- * 		- rgb(r,g,b)
- * 		- hsl(h,s,l)
- * 		- Named colors (e.g. red, dodgerblue)
+ * 	%8 8-color	%c 256-color	%C true color
  * <back/foreground>:
- * 	b	background
- * 	f	foreground
+ * 	b background	f foreground
  * ```
- * For links:
- * ```
+ * In true color mode, `<color>` could be any
+ * string that was accepted by `pc::Color`
+ * 
+ * #### Links
+ * ```markdown
  * %l[<text>](<url>)
  * ```
- * Examples:
- * ```text
+ * #### Examples
+ * ```markdown
  * %Cf[red]This is red text%/ and this is normal text.
  * %bThis is bold text%/ and this is normal text.
  * %l[Click here](https://example.com)%/ to visit example.com.
  * ```
- * @note if `ALWAYS_PARSE_BEFORE` is defined,
- * this macro will redirect to `AnsiPrintB` (Parse before formatting)
+ * 
  */
-#define AnsiPrint AnsiPrintA
-/**
- * @note if `ALWAYS_PARSE_BEFORE` is defined,
- * this macro will redirect to `AnsiPosPrintB` (Parse before formatting)
- */
-#define AnsiPosPrint AnsiPosPrintA
-#endif
+template<typename ...Tps>
+inline void AnsiPrint(std::string fmt,Tps ...args){
+	ansi::PrintA(fmt,args...);
+}
 
-/// @brief Calculate the visable part of a ANSI formatted string.
-int AnsiVisLen(std::string s)
-{
-	std::string t=AnsiParse(s,true);
-	int len=t.length(),ans=0;
-	for(int i=0;i<len;i++)
-		if(t[i]=='\e')
-			while(t[i]!='\a')	i++;
-		else if(t[i]=='\a')
-			continue;
-		else ans++;
-	return ans;
-};
+} // namespace pc

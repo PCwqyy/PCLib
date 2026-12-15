@@ -286,12 +286,12 @@ public:
 			makeWithInt(col,len==4);
 			return;
 		}
-		string lead=su::ExtractToken(str,[](char a){return a=='(';});
+		string lead=su::Extract(str,su::Delim::List("("));
 		lead=su::ToLowercase(lead);
 		if(lead=="rgb"||lead=="hsl")
 		{
 			if(!str.starts_with('(')||!str.ends_with(')'))
-				throw pc::Exception(xpt::PARSING,
+				throw pc::Exception("Color.parse",
 					"invalid color format '{}{}'",lead,str);
 			std::vector<int> res;
 			try{
@@ -301,7 +301,7 @@ public:
 					[](string in){return std::stoi(in);}
 				);
 			}catch(std::invalid_argument){
-				throw pc::Exception(xpt::PARSING,
+				throw pc::Exception("Color.parse",
 					"invalid color format '{}{}'",lead,str);
 			}
 			if(lead=="rgb")

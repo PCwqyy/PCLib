@@ -36,11 +36,21 @@ namespace strutil{
 pc::Exceptioner xptStrUtil{"StrUtil"};
 /// @brief Function to decide whether a char is something
 template<typename TpC>
-struct DelimJudger{
-	bool (*func)(TpC,std::basic_string_view<TpC>)=nullptr;
+class DelimJudger{
+private:
+	bool (*simpFunc)(TpC)=nullptr;
+	bool (*strFunc)(TpC,std::basic_string_view<TpC>)=nullptr;
 	std::basic_string_view<TpC> data{};
+public:
+	constexpr DelimJudger()=default;
+	constexpr DelimJudger(bool (*f)(TpC)):simpFunc(f){}
+	constexpr DelimJudger(
+		bool (*f)(TpC,std::basic_string_view<TpC>),
+		std::basic_string_view<TpC> d
+	):strFunc(f),data(d){}
 	constexpr bool operator()(TpC c)const{
-		return func!=nullptr&&func(c,data);
+		if(simpFunc!=nullptr)	return simpFunc(c);
+		else return strFunc!=nullptr&&strFunc(c,data);
 	}
 };
 /// @brief Pre-defined delimiter functions with templates
@@ -49,37 +59,37 @@ template<typename TpC>
 using string_view=std::basic_string_view<TpC>;
 /// @brief Split by whitespace
 template<typename TpC>
-inline constexpr DelimJudger<TpC> Word={
-	+[](TpC ch,string_view<TpC>)constexpr{
+inline constexpr DelimJudger<TpC> Word{
+	+[](TpC ch)constexpr{
 		return cctype::isSpace(ch);
 	}
 };
 /// @brief Split by non-alphanumeric and non-underscore
 template<typename TpC>
-inline constexpr DelimJudger<TpC> Name={
-	+[](TpC ch,string_view<TpC>)constexpr{
+inline constexpr DelimJudger<TpC> Name{
+	+[](TpC ch)constexpr{
 		return !cctype::isAlnum(ch)&&ch!=TpC('_');
 	}
 };
 /// @brief Split by line breaks
 template<typename TpC>
-inline constexpr DelimJudger<TpC> Line={
-	+[](TpC a,string_view<TpC>)constexpr{
+inline constexpr DelimJudger<TpC> Line{
+	+[](TpC a)constexpr{
 		return a==TpC('\r')||a==TpC('\n');
 	}
 };
 /// @brief Split by non-digit and non-sign
 template<typename TpC>
-inline constexpr DelimJudger<TpC> Int={
-	+[](TpC a,string_view<TpC>)constexpr{
+inline constexpr DelimJudger<TpC> Int{
+	+[](TpC a)constexpr{
 		return cctype::isSpace(a)||
 			!cctype::isDigit(a)&&a!=TpC('-')&&a!=TpC('+');
 	}
 };
 /// @brief Split by non-digit and non-sign and non-dot
 template<typename TpC>
-inline constexpr DelimJudger<TpC> Double={
-	+[](TpC a,string_view<TpC>)constexpr{
+inline constexpr DelimJudger<TpC> Double{
+	+[](TpC a)constexpr{
 		return cctype::isSpace(a)||
 			!cctype::isDigit(a)&&a!=TpC('-')&&a!=TpC('+')&&a!=TpC('.');
 	}
@@ -250,37 +260,49 @@ inline std::vector<std::u32string> Split(std::u32string_view str,std::u32string_
 inline std::vector<std::u32string> Split(std::u32string_view str)
 	{return BasicSplit<char32_t>(str,Delim32::Word);}
 
+/// @brief Extract a token from `str` by `demil()`
+/// @note `str` will be modified
+inline std::string Extract(std::string& str,DelimJudger<char> demil){
+	int i=0,len=str.length();
+	std::string ans;
+	while(i<len){
+		if(demil(str[i]))	break;
+		ans.push_back(str[i]);
+		i++;
+	}
+	return ans;
+}
+
 /// @brief Convert string to lowercase
-std::string ToLowercase(std::string str){
+inline std::string ToLowercase(std::string str){
 	for(char &ch:str)	ch=tolower(ch);
 	return str;
 }
 /// @brief Convert string to uppercase
-std::string ToUppercase(std::string str){
+inline std::string ToUppercase(std::string str){
 	for(char &ch:str)	ch=toupper(ch);
 	return str;
 }
 /// @brief Capitalize the first letter of a string
-std::string Capitalize(std::string str){
+inline std::string Capitalize(std::string str){
 	if(str.length()>0)	str[0]=toupper(str[0]);
 	return str;
 }
 
 /**
- * @brief Escape string so that it is json valid
+ * @brief Escape string
  * @note For example, 
  * ```text
- * Hello world\tPClib\n \\ \u17
+ * Hello World	PClib
+ *  \ <control char 0017>
  * ```
- * returns
- * ```text
- * "Hello world\\tPClib\\n \\\\ \\u17"
- * ```
+ * returns `"Hello\\tPClib\\n \\\\ \\u0017"`
+ * @warning Will add a pair of quotation mark
  */
-std::string Escape(const std::string_view& str)
+std::string Escape(std::string_view str)
 {
 	std::string ans="\"";
-	ans.reserve(str.size()+4);
+	ans.reserve(str.length()*1.3+4);
 	for(unsigned char c:str)
 		switch(c)
 		{
@@ -297,6 +319,51 @@ std::string Escape(const std::string_view& str)
 			else	ans+=static_cast<char>(c);
 		};
 	ans+="\"";
+	return ans;
+}
+/**
+ * @brief Parse an escaped string (reverse escaping)
+ * @warning a leading and a trilling quotation mark is expected, 
+ * and contents after the closing `"` will be abandoned.
+ * @note For example, 
+ * `"Hello world\\tPClib\\n \\\\ \\" \\u0017"outside` returns
+ * ```text
+ * Hello world	PClib
+ *  \ " <control chat 0017>
+ * ```
+ */
+std::string Parse(std::string_view str){
+	if(str.empty()||str[0]!='"')
+		return std::string();
+	int i=1,n=str.length(),code;
+	std::string ans;
+	ans.reserve(n);
+	for(;i<n;++i)
+		if(str[i]=='\"')	break;
+		else if(str[i]=='\\'){
+			if(++i>=n)	break;
+			switch(str[i]){
+			case '"':	ans.push_back('"');		break;
+			case '\\':	ans.push_back('\\');	break;
+			case 'n':	ans.push_back('\n');	break;
+			case 'r':	ans.push_back('\r');	break;
+			case 't':	ans.push_back('\t');	break;
+			case 'b':	ans.push_back('\b');	break;
+			case 'f':	ans.push_back('\f');	break;
+			case 'u':
+				if(i+4>=n)	break;
+				code=std::stoi(std::string(str.substr(i+1,4)),0,16);
+				if(code<0x20&&code>0)
+					ans.push_back(static_cast<char>(code)),
+					i=i+4;
+				else	ans+="\\u";
+				break;
+			default:
+				ans.push_back('\\');
+				--i;
+			}
+		}
+		else	ans.push_back(str[i]);
 	return ans;
 }
 
