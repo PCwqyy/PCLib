@@ -6,7 +6,7 @@
 
 <!-- 快照 blueviolet，正式版 green -->
 ![lang](https://img.shields.io/badge/标准-C++23-yellow?logo=cplusplus)
-![version](https://img.shields.io/badge/版本-26v13a-blueviolet)
+![version](https://img.shields.io/badge/版本-26v14a-blueviolet)
 [![github](https://img.shields.io/badge/Github-PClib-blue?&logo=github)](https://github.com/PCwqyy/PCLib)
 [![gitee](https://img.shields.io/badge/Gitee-PClib-red?logo=gitee&color=%23C71D23)](https://gitee.com/pcwqyy/PClib)
 
@@ -129,4 +129,10 @@
 - 修复了 [`Color.hpp`](./src/Container/Color.hpp) 中的错误
 ### 新文件 [`Parser.hpp`](./src/Utility/Parser.hpp)
 - 工具性流式解析器基类，用于被继承
+## 26v14a
+- 新增 `unicode::Parse(str)`，用于解析带 `\uXXXX` 的字符串
+### 新文件 [`TestLib.hpp`](./src/TestLib.hpp)
+- PCLib 测试库！  
+~~话说是不是早该有了~~
+- 以宏的形式提供测试相关功能如计时、错误处理、结果对比等
 <!--记得改徽章的版本！-->

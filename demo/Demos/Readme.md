@@ -4,7 +4,7 @@
 
 This folder includes some light demos that not worth creating a new folder.
 
-Sorted in yime order:
+Sorted in time order:
 
 |File|Discribe|
 |-:|:-|

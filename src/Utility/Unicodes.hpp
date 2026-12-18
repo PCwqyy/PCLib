@@ -7,9 +7,14 @@
 #include<functional>
 #include<concepts>
 
+#include"Exception.hpp"
+
 namespace pc{
 /// @brief Unicode utility functions and constants for PClib.
 namespace unicode{
+
+inline const Exceptioner xptUnicode{"Unicode"};
+
 template<typename T>
 concept CharacterType=
 	std::same_as<std::remove_cv_t<T>,char>||
@@ -17,13 +22,21 @@ concept CharacterType=
 	std::same_as<std::remove_cv_t<T>,char32_t>;
 
 /// @brief Check if a UTF-16 code unit is a high surrogate (D800–DBFF).
-inline bool isHighSurrogate(char16_t ch)
-	{return ch>=0xD800&&ch<=0xDBFF;}
+inline constexpr bool isHighSurrogate(char16_t ch){
+	return ch>=0xD800&&ch<=0xDBFF;
+}
 /// @brief Check if a UTF-16 code unit is a low surrogate (DC00–DFFF). 
-inline bool isLowSurrogate(char16_t ch)
-	{return ch>=0xDC00&&ch<=0xDFFF;}
+inline constexpr bool isLowSurrogate(char16_t ch){
+	return ch>=0xDC00&&ch<=0xDFFF;
+}
+uint32_t surrogateToCode(char16_t high,char16_t low){
+	uint32_t highVal=(high-0xD800)<<10;
+	uint32_t lowVal=(low-0xDC00);
+	return 0x10000+highVal+lowVal;
+}
 
-#define pcUNI_REPLACEMENT_CODE 0xFFFD
+
+constexpr int REPLACEMENT_CODE=0xFFFD;
 
 /**
  * @brief Get the Unicode code point and the number of bytes read from a UTF-8 string at a given index.
@@ -69,7 +82,7 @@ std::pair<uint32_t,int> Char8CodeAt(const std::string_view utf8,int i=0)
 	)	goto tagInvalid;
 	return std::make_pair(codepoint,bytes);
 tagInvalid:
-	return std::make_pair(pcUNI_REPLACEMENT_CODE,1);
+	return std::make_pair(REPLACEMENT_CODE,1);
 }
 /**
  * @brief Get the Unicode code point and the number of UTF-16 code units read from a UTF-16 string at a given index.
@@ -83,20 +96,16 @@ std::pair<uint32_t,int> Char16CodeAt(const std::u16string_view utf16,int i=0)
 	uint32_t codepoint=0;
 	if(isHighSurrogate(w))	// 高代理
 		if(i+1>=utf16.size())
-			codepoint=pcUNI_REPLACEMENT_CODE;
-		else
-		{
+			codepoint=REPLACEMENT_CODE;
+		else{
 			char16_t low=utf16[i+1];
 			if(isLowSurrogate(low))
-			{
-				uint32_t highVal=(w-0xD800)<<10;
-				uint32_t lowVal=(low-0xDC00);
-				codepoint=0x10000+highVal+lowVal;
-			}else
-				codepoint=pcUNI_REPLACEMENT_CODE;
+				codepoint=surrogateToCode(w,low);
+			else
+				codepoint=REPLACEMENT_CODE;
 		}
 	else if(isLowSurrogate(w))	// 单独低代理不合法 
-		codepoint=pcUNI_REPLACEMENT_CODE;
+		codepoint=REPLACEMENT_CODE;
 	else	codepoint=w;
 	return std::make_pair(codepoint,isHighSurrogate(w)?2:1);
 }
@@ -194,8 +203,7 @@ std::string UTFto8(const std::u16string_view utf16)
 	std::string utf8;
 	int size=utf16.size();
 	utf8.reserve(size*3);
-	for(int i=0;i<size;)
-	{
+	for(int i=0;i<size;){
 		auto [codepoint,read]=Char16CodeAt(utf16,i);
 		i+=read;
 		PushCode8(utf8,codepoint);
@@ -222,8 +230,7 @@ std::u16string UTFto16(const std::string_view utf8)
 	std::u16string utf16;
 	int size=utf8.size();
 	utf16.reserve(size);
-	for(int i=0;i<size;)
-	{
+	for(int i=0;i<size;){
 		auto [codepoint,bytes]=Char8CodeAt(utf8,i);
 		i+=bytes;
 		PushCode16(utf16,codepoint);
@@ -240,8 +247,7 @@ std::u32string UTFto32(const std::string_view utf8)
 	std::u32string utf32;
 	int size=utf8.size();
 	utf32.reserve(size);
-	for(int i=0;i<size;)
-	{
+	for(int i=0;i<size;){
 		auto [codepoint,bytes]=Char8CodeAt(utf8,i);
 		i+=bytes;
 		utf32.push_back(static_cast<char32_t>(codepoint));
@@ -254,8 +260,7 @@ std::u32string UTFto32(const std::u16string_view utf16)
 	std::u32string utf32;
 	int size=utf16.size();
 	utf32.reserve(size);
-	for(int i=0;i<size;)
-	{
+	for(int i=0;i<size;){
 		auto [codepoint,read]=Char16CodeAt(utf16,i);
 		i+=read;
 		utf32.push_back(static_cast<char32_t>(codepoint));
@@ -439,28 +444,75 @@ int charWidthInConsole(char16_t ch)
 	return 1; // default
 }
 
-/// @brief Espace invisible chars such as `\n` to raw `"\\n"` 
-std::string EspaceString(const std::string_view& str)
-{
+/**
+ * @brief Parse an escaped string (reverse escaping).
+ * Compared to `su::Parse(str)`, this one accept all unicode escapes
+ * @warning This function is strick, any invalid escapes will throw
+ * @note For example, 
+ * `Hello world\\tPClib\\n \\\\ \\" \\u4e2d\\u6587\\ud83d\\ude00`
+ * returns
+ * ```text
+ * Hello world	PClib
+ *  \ " 中文😀
+ * ```
+ */
+std::string Parse(std::string_view str){
+	if(str.empty())	return std::string();
+	int i=0,n=str.length();
+	uint32_t code,low;
 	std::string ans;
-	ans.reserve(str.size()+4);
-	for(unsigned char c:str)
-		switch(c){
-			case '"':	ans += "\\\"";	break;
-			case '\\':	ans += "\\\\";	break;
-			case '\n':	ans += "\\n";	break;
-			case '\r':	ans += "\\r";	break;
-			case '\t':	ans += "\\t";	break;
-			case '\b':	ans += "\\b";	break;
-			case '\f':	ans += "\\f";	break;
-			default:
-				if(c<0x20)
-					ans+=std::format("\\u{:04x}",static_cast<int>(c));
-				else	ans+=static_cast<char>(c);
-		};
+	ans.reserve(n);
+	for(;i<n;++i) if(str[i]=='\\'){
+		if(++i>=n)	break;
+		switch(str[i]){
+		case '"':	ans.push_back('"');		break;
+		case '\\':	ans.push_back('\\');	break;
+		case '/':	ans.push_back('/');		break;
+		case 'n':	ans.push_back('\n');	break;
+		case 'r':	ans.push_back('\r');	break;
+		case 't':	ans.push_back('\t');	break;
+		case 'b':	ans.push_back('\b');	break;
+		case 'f':	ans.push_back('\f');	break;
+		case 'u':
+			if(i+4>=n)
+				xptUnicode.Throw(xpt::PARSING,
+					"Incomplete \\u sequence {}",
+					str.substr(i));
+			try{
+				code=std::stoi(std::string(str.substr(i+1,4)),0,16);
+				if(isHighSurrogate(static_cast<char16_t>(code))){
+					if(i+10>=n||str.substr(i+5,2)!="\\u")
+						xptUnicode.Throw(xpt::PARSING,
+							"Incomplete surrogate pair {}",
+							str.substr(i));
+					i+=6;
+					low=std::stoi(std::string(str.substr(i+1,4)),0,16);
+					if(!isLowSurrogate(static_cast<char16_t>(low)))
+						xptUnicode.Throw(xpt::PARSING,
+							"A low surrogate is expected,"
+							"read u{:x04}",low);
+					code=surrogateToCode(code,low);
+				}
+				else if(isLowSurrogate(static_cast<char16_t>(code)))
+					xptUnicode.Throw(xpt::PARSING,
+						"Lone low surrogate found: u{:x04}",code);
+			}catch(std::invalid_argument& xp){
+				xptUnicode.Throw(xpt::PARSING,
+					"unable to parse \\u{}, what()= {}",
+					str.substr(i+1,4),xp.what()
+				);
+			}
+			PushCode8(ans,code);
+			i+=4;
+			break;
+		default:
+			xptUnicode.Throw(xpt::PARSING,
+				"unknown escape '\\{}'",str[i]);
+		}
+	}
+	else	ans.push_back(str[i]);
 	return ans;
 }
-
 } // namespace pc::uni
 namespace uni=unicode;
 } // namespace pc

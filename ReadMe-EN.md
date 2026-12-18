@@ -6,7 +6,7 @@
 
 <!-- 快照 blueviolet，正式版 green -->
 ![lang](https://img.shields.io/badge/Standard-C++23-yellow?logo=cplusplus)
-![version](https://img.shields.io/badge/Version-26v13a-blueviolet)
+![version](https://img.shields.io/badge/Version-26v14a-blueviolet)
 [![github](https://img.shields.io/badge/Github-PClib-blue?&logo=github)](https://github.com/PCwqyy/PCLib)
 [![gitee](https://img.shields.io/badge/Gitee-PClib-red?logo=gitee&color=%23C71D23)](https://gitee.com/pcwqyy/PClib)
 
@@ -132,5 +132,11 @@ Congratulations! 1.2.1 is finally released
 - Fixed errors in [`Color.hpp`](./src/Container/Color.hpp)
 ### New file [`Parser.hpp`](./src/Utility/Parser.hpp)
 - Utility streaming parser base class, intended to be inherited from
+## 26v14a
+- Added `unicode::Parse(str)` for parsing strings containing `\uXXXX`
+### New file [`TestLib.hpp`](./src/TestLib.hpp)
+- PCLib testing library!  
+~~Honestly, shouldn't this have existed long ago?~~
+- Provides test-related functionality in the form of macros, such as timing, error handling, result comparison, etc.
 
 <!--记得改徽章的版本！-->

@@ -296,12 +296,10 @@ inline std::string Capitalize(std::string str){
  * Hello World	PClib
  *  \ <control char 0017>
  * ```
- * returns `"Hello\\tPClib\\n \\\\ \\u0017"`
- * @warning Will add a pair of quotation mark
+ * returns `Hello\\tPClib\\n \\\\ \\u0017`
  */
-std::string Escape(std::string_view str)
-{
-	std::string ans="\"";
+std::string Escape(std::string_view str){
+	std::string ans;
 	ans.reserve(str.length()*1.3+4);
 	for(unsigned char c:str)
 		switch(c)
@@ -318,33 +316,34 @@ std::string Escape(std::string_view str)
 				ans+=std::format("\\u{:04x}",static_cast<int>(c));
 			else	ans+=static_cast<char>(c);
 		};
-	ans+="\"";
 	return ans;
 }
 /**
- * @brief Parse an escaped string (reverse escaping)
- * @warning a leading and a trilling quotation mark is expected, 
- * and contents after the closing `"` will be abandoned.
- * @note For example, 
- * `"Hello world\\tPClib\\n \\\\ \\" \\u0017"outside` returns
- * ```text
- * Hello world	PClib
- *  \ " <control chat 0017>
- * ```
+ * @brief Compared to `Escape(str)`,
+ * this one adds a pair of quotation mark
  */
-std::string Parse(std::string_view str){
-	if(str.empty()||str[0]!='"')
-		return std::string();
-	int i=1,n=str.length(),code;
+inline std::string EscapeWithQuote(std::string_view str){
+	return "\""+Escape(str)+"\"";
+}
+
+/// @tparam allowQuote if unecaped `"` will not terminate parsing
+template<bool allowQuote>
+std::string BasicParse(std::string_view str){
+	if(str.empty())	return std::string();
+	int i=0,n=str.length(),code;
 	std::string ans;
 	ans.reserve(n);
 	for(;i<n;++i)
-		if(str[i]=='\"')	break;
+		if(str[i]=='\"')
+			if constexpr(allowQuote)
+				ans.push_back('\"');
+			else	break;
 		else if(str[i]=='\\'){
 			if(++i>=n)	break;
 			switch(str[i]){
 			case '"':	ans.push_back('"');		break;
 			case '\\':	ans.push_back('\\');	break;
+			case '/':	ans.push_back('/');		break;
 			case 'n':	ans.push_back('\n');	break;
 			case 'r':	ans.push_back('\r');	break;
 			case 't':	ans.push_back('\t');	break;
@@ -352,10 +351,16 @@ std::string Parse(std::string_view str){
 			case 'f':	ans.push_back('\f');	break;
 			case 'u':
 				if(i+4>=n)	break;
-				code=std::stoi(std::string(str.substr(i+1,4)),0,16);
+				try{
+					code=std::stoi(std::string(str.substr(i+1,4)),0,16);
+				}catch(std::invalid_argument& xp){
+					xptStrUtil.Throw(xpt::PARSING,
+						"unable to parse \\u{}, what()= {}",
+						str.substr(i+1,4),xp.what()
+					);
+				}
 				if(code<0x20&&code>0)
-					ans.push_back(static_cast<char>(code)),
-					i=i+4;
+					ans.push_back(static_cast<char>(code)),i=i+4;
 				else	ans+="\\u";
 				break;
 			default:
@@ -365,6 +370,28 @@ std::string Parse(std::string_view str){
 		}
 		else	ans.push_back(str[i]);
 	return ans;
+}
+/**
+ * @brief Parse an escaped string (reverse escaping)
+ * @note For example, 
+ * `Hello world\\tPClib\\n \\\\ \\" \\u0017` returns
+ * ```text
+ * Hello world	PClib
+ *  \ " <control char 0017>
+ * ```
+ */
+inline std::string Parse(std::string_view str){
+	return BasicParse<true>(str);
+}
+/**
+ * @brief Compared to `Parse(str)`, 
+ * a leading and a trilling quotation mark is expected, 
+ * and contents after the closing `"` will be abandoned.
+ */
+std::string ParseWithQuote(std::string_view str){
+	if(str.empty()||str[0]!='"')
+		return std::string();
+	return BasicParse<false>(str.substr(1));
 }
 
 } // namespace su
