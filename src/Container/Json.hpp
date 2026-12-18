@@ -320,7 +320,7 @@ public:
 	TpValue Parse(){
 		TpValue ans=doJson();
 		skipSpace();
-		if(!eof())	fail("trailling '{}'",peek());
+		if(!eof())	fail("trailing '{}'",peek());
 		return ans;
 	}
 private:

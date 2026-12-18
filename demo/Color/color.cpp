@@ -3,10 +3,11 @@
 #include<print>
 #include"Container/Color.hpp"
 #include"Utility/Ansi.hpp"
+using namespace pc;
 int main()
 {
 	std::println("Color demo program");
-	std::println("PClib version: 26v2a");
+	std::println("PClib version: 26v15a");
 	std::println("Input a color");
 	Color c;
 	std::string a;

@@ -55,7 +55,7 @@ public:
 	template<typename ...Tps>
 	EnumLookup(Tps&& ...args)
 	{
-		static_assert(sizeof...(args) % 2 == 0,
+		static_assert(sizeof...(args)%2==0,
 			"The number of arguments must be even");
 		auto tup=std::forward_as_tuple(std::forward<Tps>(args)...);
 		constexpr int N=sizeof...(args)/2;
