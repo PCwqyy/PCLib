@@ -8,18 +8,23 @@
 #include<memory>
 #include<string>
 #include<optional>
+#include<cmath>
 #include"Exception.hpp"
 #include"Utility/StrUtils.hpp"
+#include"Utility/Unicodes.hpp"
+#include"Utility/Parser.hpp"
 
 namespace pc{
 namespace json{
 		
 const pc::Exceptioner xptJSON("Json");
+const pc::Exceptioner xptParse("Json.parse");
 
 /// @brief The style of JSON output, controlling whitespace and indentation
 enum class Style{NoWrap,Tab,Space};
 /// @brief Context for JSON serialization, managing the output string and formatting
-class Context{
+class Context
+{
 private:
 	std::string str;
 	Style style;
@@ -95,7 +100,8 @@ public:
 };
 
 template<typename TpSelf>
-class BasicValue{
+class BasicValue
+{
 protected:
 	using Object=std::map<std::string,TpSelf>;
 	using Array=std::vector<TpSelf>;
@@ -217,25 +223,53 @@ public:
 		return *this;
 	}
 
-	TpSelf& operator[](int index){
-		if(IsArray())
-			return AsArray()[index];
+	TpSelf& Set(int index,const TpSelf& value){
+		if(IsArray()) try {
+			return AsArray().at(index)=value;
+		}catch(std::out_of_range&){
+			xptJSON.Throw(xpt::OUT_OF_RANGE,
+				"Trying to access [{}] of the json array (size={})",
+				index,AsArray().size()
+			);
+		}
 		if(IsObject())
-			return operator[](std::format("{}",index));
+			return Set(std::format("{}",index),value);
 		else
 			xptJSON.Throw(xpt::BAD_CAST,
 				"The json value isn't holding an array or an object, "
 				"but operator[{}] is called",index
 			);
 	}
-	TpSelf& operator[](std::string_view key){
-		if(IsObject())
-			return AsObject()[std::string(key)];
-		else
+	TpSelf& Find(std::string_view key){
+		if(!IsObject())
 			xptJSON.Throw(xpt::BAD_CAST,
 				"The json value isn't holding an object, "
-				"but operator[\"{}\"] is called",key
+				"but we are trying to find \"{}\"",key
 			);
+		typename Object::iterator res=AsObject().find(std::string(key));
+		if(res==AsObject().end())
+			xptJSON.Throw(xpt::NOT_FOUND,"\"{}\" of the json object",key);
+		return res->second;
+	}
+	const TpSelf& Find(std::string_view key) const {
+		if(!IsObject())
+			xptJSON.Throw(xpt::BAD_CAST,
+				"The json value isn't holding an object, "
+				"but we are trying to find \"{}\"",key
+			);
+		typename Object::iterator res=AsObject().find(std::string(key));
+		if(res==AsObject().end())
+			xptJSON.Throw(xpt::NOT_FOUND,"\"{}\" of the json object",key);
+		return res->second;
+	}
+	TpSelf& Set(std::string_view key,const TpSelf& value){
+		if(!IsObject())
+			xptJSON.Throw(xpt::BAD_CAST,
+				"The json value isn't holding an object, "
+				"but we are trying to set .{}={}",key,value.ToJson()
+			);
+		auto [it,suc]=AsObject().insert_or_assign(std::string(key),value);
+		return it->second;
 	}
 	const RawType& RawData()const{return data;}
 
@@ -246,7 +280,7 @@ public:
 		else if(IsNumber())
 			ctx.Put(std::format("{}",AsNumber()));
 		else if(IsString())
-			ctx.Put(su::Escape(AsString()));
+			ctx.Put(su::EscapeWithQuote(AsString()));
 		else if(IsArray()){
 			const Array& arr=AsArray();
 			ctx.PutBracket('[');
@@ -259,7 +293,7 @@ public:
 			const Object& obj=AsObject();
 			ctx.PutBracket('{');
 			for(auto& p:obj)
-				ctx.Put(std::format("\"{}\"",p.first)).PutColon(),
+				ctx.Put(su::EscapeWithQuote(p.first)).PutColon(),
 				p.second.FormatTo(ctx),
 				ctx.PutComma();
 			ctx.PutBracket('}');
@@ -270,16 +304,163 @@ public:
 		FormatTo(ctx);
 		return ctx.GetStr();
 	}
-
-	static BasicValue FromJson(std::string){
-		
-	}
+public:
+	static TpSelf FromJson(std::string_view json);
 };
 
 class Value: public BasicValue<Value>{
 public:
 	using BasicValue::BasicValue;
 };
+
+template<typename TpValue>
+class Parser: public pc::ParserBase{
+public:
+	Parser(std::string_view str):ParserBase(str,json::xptParse){}
+	TpValue Parse(){
+		TpValue ans=doJson();
+		skipSpace();
+		if(!eof())	fail("trailling '{}'",peek());
+		return ans;
+	}
+private:
+	TpValue doJson(){
+		skipSpace();
+		switch(peek()){
+		case 'n':	return doNull();
+		case 't':	return doTrue();
+		case 'f':	return doFalse();
+		case '"':	return doString();
+		case '[':	return doArray();
+		case '{':	return doObject();
+		case '+':	return doNumber();
+		case '-':	return doNumber();
+		default:
+			if(cctype::isDigit(peek()))
+				return doNumber();
+			fail("unexpected '{}'",peek());
+		}
+	}
+	TpValue doNull(){
+		expect("null");
+		return TpValue::Null();
+	}
+	TpValue doTrue(){
+		expect("true");
+		return TpValue::Bool(true);
+	}
+	TpValue doFalse(){
+		expect("false");
+		return TpValue::Bool(false);
+	}
+	TpValue doNumber()
+	{
+		int start=pos();
+		// sign
+		if(peek()=='-')	eat();
+		else if(peek()=='+')
+			fail("leading '+' is not allowed");
+		if(eof())	fail("unexpected eof");
+		else if(!cctype::isDigit(peek()))
+			fail("read '{}', expected a digit",peek());
+		// integer
+		else if(peek()=='0'){
+			eat();
+			if(cctype::isDigit(peek()))
+				fail("extra leading '0' is not allowed");
+		}
+		else while(!eof()&&cctype::isDigit(peek()))	eat();
+		// decimal
+		if(peek()=='.'){
+			eat();
+			if(eof()||!cctype::isDigit(peek()))
+				fail("digits expected after '.'");
+			while(!eof()&&cctype::isDigit(peek()))	eat();
+		}
+		// power
+		if(peek()=='e'||peek()=='E'){
+			eat();
+			if(peek()=='-'||peek()=='+')	eat();
+			if(eof()||!cctype::isDigit(peek()))
+				fail("digits or sign expected after 'e'");
+			while(!eof()&&cctype::isDigit(peek()))	eat();
+		}
+		// result
+		double ans;
+		auto [ptr,err]=std::from_chars(data()+start,data()+pos(),ans);
+		if(err==std::errc())
+			return TpValue::Number(ans);
+		else if(err==std::errc::invalid_argument)
+			fail("not a valid number");
+		else if(err==std::errc::result_out_of_range)
+			fail("the number is too big for double");
+		else	fail("unknown error occurred");
+	}
+	std::string readString(){
+		expect('"');
+		int start=pos();
+		bool escaped=false;
+		while(!eof()){
+			if(static_cast<unsigned char>(peek())<0x20)
+				fail("unescaped control char({:x#02}) in string",
+					peek());
+			if(peek()=='"'&&!escaped)	break;
+			else if(peek()=='\\')	escaped=!escaped;
+			else	escaped=false;
+			eat();
+		}
+		expect('"');
+		return uni::Parse(slice(start,pos()-1));
+	}
+	TpValue doString(){
+		return TpValue::String(readString());
+	}
+	TpValue doArray(){
+		expect('[');
+		stepIn();
+		TpValue arr=TpValue::EmptyArray();
+		skipSpace();
+		if(peek()!=']') while(!eof()){
+			arr.AsArray().push_back(doJson());
+			skipSpace();
+			if(peek()==',')	eat();
+			else if(peek()==']')	break;
+			else	fail("unexpected character '{}'",peek());
+		}
+		stepOut();
+		expect(']');
+		return arr;
+	}
+	TpValue doObject(){
+		expect('{');
+		stepIn();
+		TpValue ans=TpValue::EmptyObject();
+		auto& obj=ans.AsObject();
+		std::string key;
+		skipSpace();
+		if(peek()!='}') while(!eof()){
+			skipSpace();
+			key=readString();
+			if(obj.find(key)!=obj.end())
+				fail("duplicated key \"{}\"",key);
+			spaceExpect(":");
+			obj.emplace(std::move(key),doJson());
+			skipSpace();
+			if(peek()==',')	eat();
+			else if(peek()=='}')	break;
+			else	fail("unexpected character '{}'",peek());
+		}
+		stepOut();
+		expect('}');
+		return ans;
+	}
+};
+
+template<typename TpSelf>
+TpSelf BasicValue<TpSelf>::FromJson(std::string_view json){
+	return Parser<TpSelf>(json).Parse();
+}
+
 
 } // namespace json
 using JsonValue=json::Value;

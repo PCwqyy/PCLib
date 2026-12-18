@@ -6,7 +6,7 @@
 
 <!-- 快照 blueviolet，正式版 green -->
 ![lang](https://img.shields.io/badge/Standard-C++23-yellow?logo=cplusplus)
-![version](https://img.shields.io/badge/Version-26v14a-blueviolet)
+![version](https://img.shields.io/badge/Version-26v15a-blueviolet)
 [![github](https://img.shields.io/badge/Github-PClib-blue?&logo=github)](https://github.com/PCwqyy/PCLib)
 [![gitee](https://img.shields.io/badge/Gitee-PClib-red?logo=gitee&color=%23C71D23)](https://gitee.com/pcwqyy/PClib)
 
@@ -138,5 +138,9 @@ Congratulations! 1.2.1 is finally released
 - PCLib testing library!  
 ~~Honestly, shouldn't this have existed long ago?~~
 - Provides test-related functionality in the form of macros, such as timing, error handling, result comparison, etc.
+## 26v15a
+- JSON parser  
+  Interface: `BasicValue::FromJson(str)`
+- Changed the interface for JSON values when holding tuples or dictionaries
 
 <!--记得改徽章的版本！-->

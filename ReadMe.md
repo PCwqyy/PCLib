@@ -6,7 +6,7 @@
 
 <!-- 快照 blueviolet，正式版 green -->
 ![lang](https://img.shields.io/badge/标准-C++23-yellow?logo=cplusplus)
-![version](https://img.shields.io/badge/版本-26v14a-blueviolet)
+![version](https://img.shields.io/badge/版本-26v15a-blueviolet)
 [![github](https://img.shields.io/badge/Github-PClib-blue?&logo=github)](https://github.com/PCwqyy/PCLib)
 [![gitee](https://img.shields.io/badge/Gitee-PClib-red?logo=gitee&color=%23C71D23)](https://gitee.com/pcwqyy/PClib)
 
@@ -135,4 +135,9 @@
 - PCLib 测试库！  
 ~~话说是不是早该有了~~
 - 以宏的形式提供测试相关功能如计时、错误处理、结果对比等
+## 26v15a
+- Json 解析器  
+接口：`BasicValue::FromJson(str)`
+- 更改了 Json 值在持有元组或字典时的接口
+
 <!--记得改徽章的版本！-->
