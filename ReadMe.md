@@ -47,19 +47,19 @@
 - 链式流视图
 - *链式文件流*
 - Json 对象容器
-- *Json 解析器*
-- （实验性）反射 Json 弱类型与强类型*互转*
-- *（实验性）反射序列化器*
+- Json 序列化器/解析器
+- 反射 Json 弱类型与强类型互转 ![lang](https://img.shields.io/badge/实验性-C++26-yellow?logo=cplusplus)
 
 ### 正在开发……
+~~是的我又改主意了~~
 |功能|计划实现版本|子库|
 |-|-|-|
-|反射序列化器|1.2.2|Experimental|
-|反射 Json 解析器|1.2.2|Experimental|
-|清理老库中过时的类|1.2.3|Container|
-|健壮化老东西|1.2.3|Container|
-|重构 Command 库参照 Minecraft 源码|1.2.4|Container|
-|模块化所有库|1.2.5||
+|HTTP库（链接curl）|1.2.3|Network|
+|重构 TCP 库|1.2.3|Network|
+|模块化所有库|1.2.4|-|
+|清理老库中过时的类|1.2.4|Container|
+|健壮化老东西|1.2.4|Container|
+|重构 Command 库参照 Minecraft 源码|1.2.5|Container|
 |重构 TUI 库为 DOM 结构|1.3|TUI|
 
 # 更新日志

@@ -41,25 +41,25 @@ Blogs: [www.cnblogs.com/PCwqyy](https://www.cnblogs.com/PCwqyy)
 The project uses [MIT License](https://opensource.org/licenses/MIT).
 ## FAQ
 Click [here](./doc/FAQ-EN.md)
-
 # PClib 1.2.2 (Snapshot Phase)
 - Chainable stream views
 - *Chainable file streams*
 - JSON object container
-- *JSON parser*
-- (Experimental) Reflection-based *interconversion* between weak and strong JSON types
-- *(Experimental) Reflection serializer*
+- JSON serializer/parser
+- Reflection-based interconversion between weak and strong JSON types ![lang](https://img.shields.io/badge/Experimental-C++26-yellow?logo=cplusplus)
 
 ### In development...
+~~Yes, I changed my mind again~~
 | Feature | Planned Version | Sublibrary |
 |-|-|-|
-| Reflection serializer | 1.2.2 | Experimental |
-| Reflection JSON parser | 1.2.2 | Experimental |
-| Clean up obsolete classes in the legacy library | 1.2.3 | Container |
-| Harden legacy components | 1.2.3 | Container |
-| Refactor the Command library with reference to Minecraft source code | 1.2.4 | Container |
-| Modularize all libraries | 1.2.5 | |
+| HTTP library (linked with curl) | 1.2.3 | Network |
+| Refactor the TCP library | 1.2.3 | Network |
+| Modularize all libraries | 1.2.4 | - |
+| Clean up obsolete classes in legacy libraries | 1.2.4 | Container |
+| Harden legacy components | 1.2.4 | Container |
+| Refactor the Command library with reference to Minecraft source code | 1.2.5 | Container |
 | Refactor the TUI library into a DOM structure | 1.3 | TUI |
+
 # Change Log
 [History](./doc/ChangeLogHistory-EN.md)
 
