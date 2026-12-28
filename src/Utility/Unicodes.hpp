@@ -549,29 +549,3 @@ struct std::formatter<char32_t>:std::formatter<std::string_view>{
         return std::formatter<std::string_view>::format(pc::uni::UTFto8(tmp),ctx);
     }
 };
-
-#ifdef PCL_JSON
-#include"Experimental/Json.hpp"
-namespace pc::json{
-/**
- * @brief utf-16 string Json escaper which is capable with 
- * `Experimental/Json.hpp`
- */
-template<>
-struct Serializer<std::u16string_view>{
-	std::string encode(const std::u16string_view& u16str){
-		return "\""+pc::uni::EspaceString(pc::uni::UTF16to8(u16str))+"\"";
-	}
-};
-/**
- * @brief utf-32 string Json escaper which is capable with 
- * `Experimental/Json.hpp`
- */
-template<>
-struct Serializer<std::u32string_view>{
-	std::string encode(const std::u32string_view& u32str){
-		return "\""+pc::uni::EspaceString(pc::uni::UTFto8(u32str))+"\"";
-	}
-};
-} // namespace pc::json
-#endif

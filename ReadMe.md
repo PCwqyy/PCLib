@@ -6,7 +6,7 @@
 
 <!-- 快照 blueviolet，正式版 green -->
 ![lang](https://img.shields.io/badge/标准-C++23-yellow?logo=cplusplus)
-![version](https://img.shields.io/badge/版本-26v15b-blueviolet)
+![version](https://img.shields.io/badge/版本-26v16a-blueviolet)
 [![github](https://img.shields.io/badge/Github-PClib-blue?&logo=github)](https://github.com/PCwqyy/PCLib)
 [![gitee](https://img.shields.io/badge/Gitee-PClib-red?logo=gitee&color=%23C71D23)](https://gitee.com/pcwqyy/PClib)
 
@@ -141,5 +141,8 @@
 - 更改了 Json 值在持有元组或字典时的接口
 ## 26v15b
 - 更改了部分 demo 适应新接口，使其正确工作
+## 26v16a
+- 完成弱转强（`pc::json::ToXXX` 系列）
+- 完成 `Json` 与 `Weak` 的压力测试
 
 <!--记得改徽章的版本！-->

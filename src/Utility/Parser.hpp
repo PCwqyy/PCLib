@@ -11,6 +11,8 @@ namespace pc{
  * @brief A base class for parser, providing basic stream like functions. 
  * You are recommened to base you parser class on this class.
  * @note string is stored in `str`, and cursor position is `pos`
+ * @warning Exception unwinding beyond the depth limit (512 default)
+ * may be slower on Windows
  */
 class ParserBase{
 private:

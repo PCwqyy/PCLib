@@ -17,15 +17,13 @@ class ExceptionType
 {
 private:
 	std::vector<std::string> Type;
-	static bool validType(std::string tp)
-	{
+	static bool validType(std::string tp){
 		if(tp.empty())	return false;
 		for(auto c:tp)
 			if(!isalnum(c)&&c!='_'&&c!='.')	return false;
 		return true;
 	}
-	static std::string toLower(std::string s)
-	{
+	static std::string toLower(std::string s){
 		for(auto& c:s)
 			c=tolower(c);
 		return s;
@@ -52,8 +50,7 @@ public:
 	ExceptionType(){Type.emplace_back(DEFAULT_TYPE);}
 	ExceptionType(const ExceptionType& other){Type=other.Type;}
 	ExceptionType& operator=(const ExceptionType& other){Type=other.Type;return *this;}
-	std::string ToString() const
-	{
+	std::string ToString() const{
 		std::string ans="";
 		int i=0;
 		for(auto s:Type)
@@ -61,22 +58,34 @@ public:
 		return ans;
 	}
 	/// @brief Get a subtype of this type, with the subtype name `sub` 
-	ExceptionType SubType(std::string sub) const
-	{
+	ExceptionType SubType(std::string_view sub) const{
 		ExceptionType ans=*this;
-		ans.Type.push_back(sub);
+		ans.Type.emplace_back(sub);
+		return ans;
+	}
+	/// @brief Get a subtype of this type, with the subtype `sub` 
+	ExceptionType SubType(ExceptionType sub) const{
+		ExceptionType ans=*this;
+		for(std::string& tp:sub.Type)
+			ans.Type.push_back(tp);
 		return ans;
 	}
 	/// @brief Get the parent type of this type, if it is the root type, return itself. 
-	ExceptionType ParentType() const
-	{
+	ExceptionType ParentType() const{
 		ExceptionType ans=*this;
 		if(!ans.Type.empty())
 			ans.Type.pop_back();
 		return ans;
 	}
-	bool operator==(const ExceptionType& other) const
-	{
+	/// @brief Get a subtype of this type, with the subtype name `sub` 
+	inline ExceptionType operator>>(std::string_view sub) const{
+		return SubType(sub);
+	}
+	/// @brief Get a subtype of this type, with the subtype `sub` 
+	inline ExceptionType operator>>(ExceptionType sub) const{
+		return SubType(sub);
+	}
+	bool operator==(const ExceptionType& other) const{
 		if(Type.size()!=other.Type.size())
 			return false;
 		for(int i=0;i<Type.size();i++)
@@ -86,8 +95,7 @@ public:
 	}
 	bool operator!=(const ExceptionType& other) const {return !(*this==other);}
 	/// @brief Check if this type is a supertype of `other` 
-	bool operator>>(const ExceptionType& other) const
-	{
+	bool operator>(const ExceptionType& other) const{
 		if(Type.size()>other.Type.size())
 			return false;
 		for(int i=0;i<Type.size();i++)
@@ -96,8 +104,7 @@ public:
 		return true;
 	}
 	/// @brief Check if this type is a subtype of `other`
-	bool operator<<(const ExceptionType& other) const
-	{
+	bool operator<(const ExceptionType& other) const{
 		if(Type.size()<other.Type.size())	return false;
 		for(int i=0;i<other.Type.size();i++)
 			if(Type[i]!=other.Type[i])	return false;
@@ -123,6 +130,7 @@ inline constexpr std::string_view INVALID_ARGUMENT=	"InvalidArgument";
 inline constexpr std::string_view IO=				"IoError";
 inline constexpr std::string_view LENGTH=			"LengthError";
 inline constexpr std::string_view LOGIC=			"LogicError";
+inline constexpr std::string_view NARROW=			"InvalidNarrowing";
 inline constexpr std::string_view NOT_FOUND=		"NotFoundError";
 inline constexpr std::string_view NULL_POINTER=		"NullPointer";
 inline constexpr std::string_view OUT_OF_RANGE=		"OutOfRange";
@@ -173,13 +181,13 @@ public:
 		{add(other);return *this;}
 	bool canCaughtBy(ExceptionType tp){
 		for(ExceptionType& e:types)
-			if(e<<tp)	return true;
+			if(e<tp)	return true;
 		return false;
 	}
 	bool canCaughtBy(ExceptionTypes tps){
 		for(ExceptionType& i:types)
 			for(ExceptionType& j:tps.types)
-				if(i<<j)	return true;
+				if(i<j)	return true;
 		return false;
 	}
 	std::string ToString() const
@@ -279,6 +287,11 @@ public:
 	}
 	/// @brief Mark the exception as handled, so it will not terminate the program when destroyed.
 	void HandleAnyway(){handled=true;}
+	/// @brief Mark the exception as handled if it is of type `tp`, otherwise do nothing. 
+	void HandleAnywayIf(ExceptionTypes tp){
+		if(type.canCaughtBy(tp))
+			handled=true;
+	}
 	/// @brief Destructor, terminate the program if the exception is not handled.
 	~Exception()
 	{
@@ -298,8 +311,11 @@ public:
 	Exceptioner(ExceptionType tp):type(tp){}
 	/// @brief Directly throw the exception
 	template<typename ...Tps>
-	[[noreturn]] inline void Throw(ExceptionTypes tps,std::string fmt,Tps ...args) const
-		{throw Exception(type+tps,fmt,args...);}
+	[[noreturn]] inline void Throw(
+		ExceptionType subtype,std::string fmt,Tps ...args
+	) const {throw Exception(type>>subtype,fmt,args...);}
+	/// @brief Get the type of this exceptioner
+	ExceptionType Type()const{return type;}
 };
 
 }; // namespace exception
