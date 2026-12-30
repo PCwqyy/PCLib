@@ -5,19 +5,38 @@
 #include<string>
 #include<format>
 #include<functional>
+#include<concepts>
+
+#include"Exception.hpp"
 
 namespace pc{
 /// @brief Unicode utility functions and constants for PClib.
 namespace unicode{
 
-/// @brief Check if a UTF-16 code unit is a high surrogate (D800–DBFF).
-inline bool isHighSurrogate(char16_t ch)
-	{return ch>=0xD800&&ch<=0xDBFF;}
-/// @brief Check if a UTF-16 code unit is a low surrogate (DC00–DFFF). 
-inline bool isLowSurrogate(char16_t ch)
-	{return ch>=0xDC00&&ch<=0xDFFF;}
+inline const Exceptioner xptUnicode{"Unicode"};
 
-#define pcUNI_REPLACEMENT_CODE 0xFFFD
+template<typename T>
+concept CharacterType=
+	std::same_as<std::remove_cv_t<T>,char>||
+	std::same_as<std::remove_cv_t<T>,char16_t>||
+	std::same_as<std::remove_cv_t<T>,char32_t>;
+
+/// @brief Check if a UTF-16 code unit is a high surrogate (D800–DBFF).
+inline constexpr bool isHighSurrogate(char16_t ch){
+	return ch>=0xD800&&ch<=0xDBFF;
+}
+/// @brief Check if a UTF-16 code unit is a low surrogate (DC00–DFFF). 
+inline constexpr bool isLowSurrogate(char16_t ch){
+	return ch>=0xDC00&&ch<=0xDFFF;
+}
+uint32_t surrogateToCode(char16_t high,char16_t low){
+	uint32_t highVal=(high-0xD800)<<10;
+	uint32_t lowVal=(low-0xDC00);
+	return 0x10000+highVal+lowVal;
+}
+
+
+constexpr int REPLACEMENT_CODE=0xFFFD;
 
 /**
  * @brief Get the Unicode code point and the number of bytes read from a UTF-8 string at a given index.
@@ -63,7 +82,7 @@ std::pair<uint32_t,int> Char8CodeAt(const std::string_view utf8,int i=0)
 	)	goto tagInvalid;
 	return std::make_pair(codepoint,bytes);
 tagInvalid:
-	return std::make_pair(pcUNI_REPLACEMENT_CODE,1);
+	return std::make_pair(REPLACEMENT_CODE,1);
 }
 /**
  * @brief Get the Unicode code point and the number of UTF-16 code units read from a UTF-16 string at a given index.
@@ -77,20 +96,16 @@ std::pair<uint32_t,int> Char16CodeAt(const std::u16string_view utf16,int i=0)
 	uint32_t codepoint=0;
 	if(isHighSurrogate(w))	// 高代理
 		if(i+1>=utf16.size())
-			codepoint=pcUNI_REPLACEMENT_CODE;
-		else
-		{
+			codepoint=REPLACEMENT_CODE;
+		else{
 			char16_t low=utf16[i+1];
 			if(isLowSurrogate(low))
-			{
-				uint32_t highVal=(w-0xD800)<<10;
-				uint32_t lowVal=(low-0xDC00);
-				codepoint=0x10000+highVal+lowVal;
-			}else
-				codepoint=pcUNI_REPLACEMENT_CODE;
+				codepoint=surrogateToCode(w,low);
+			else
+				codepoint=REPLACEMENT_CODE;
 		}
 	else if(isLowSurrogate(w))	// 单独低代理不合法 
-		codepoint=pcUNI_REPLACEMENT_CODE;
+		codepoint=REPLACEMENT_CODE;
 	else	codepoint=w;
 	return std::make_pair(codepoint,isHighSurrogate(w)?2:1);
 }
@@ -168,64 +183,12 @@ void ForEachU16(std::u16string& utf16,std::function<void(std::u16string_view)> f
 	}
 }
 
-/// @brief Convert a UTF-8 encoded string to a UTF-16 encoded string. 
-std::u16string UTF8to16(const std::string_view utf8)
-{
-	std::u16string utf16;
-	int size=utf8.size();
-	utf16.reserve(size);
-	for(int i=0;i<size;)
-	{
-		auto [codepoint,bytes]=Char8CodeAt(utf8,i);
-		i+=bytes;
-		PushCode16(utf16,codepoint);
-	}
-	return utf16;
-}
-/// @brief Convert a UTF-16 encoded string to a UTF-8 encoded string.
-std::string UTF16to8(const std::u16string_view utf16)
-{
-	std::string utf8;
-	int size=utf16.size();
-	utf8.reserve(size*3);
-	for(int i=0;i<size;)
-	{
-		auto [codepoint,read]=Char16CodeAt(utf16,i);
-		i+=read;
-		PushCode8(utf8,codepoint);
-	}
-	return utf8;
-}
-/// @brief Convert a UTF-8 encoded string to a UTF-32 encoded string.
-std::u32string UTF8to32(const std::string_view utf8)
-{
-	std::u32string utf32;
-	int size=utf8.size();
-	utf32.reserve(size);
-	for(int i=0;i<size;)
-	{
-		auto [codepoint,bytes]=Char8CodeAt(utf8,i);
-		i+=bytes;
-		utf32.push_back(static_cast<char32_t>(codepoint));
-	}
-	return utf32;
-}
-/// @brief Convert a UTF-16 encoded string to a UTF-32 encoded string.
-std::u32string UTF16to32(const std::u16string_view utf16)
-{
-	std::u32string utf32;
-	int size=utf16.size();
-	utf32.reserve(size);
-	for(int i=0;i<size;)
-	{
-		auto [codepoint,read]=Char16CodeAt(utf16,i);
-		i+=read;
-		utf32.push_back(static_cast<char32_t>(codepoint));
-	}
-	return utf32;
+/// @brief Fallback for not converting 
+std::string UTFto8(const std::string_view utf8){
+	return std::string(utf8);
 }
 /// @brief Convert a UTF-32 encoded string to a UTF-8 encoded string.
-std::string UTF32to8(const std::u32string_view utf32)
+std::string UTFto8(const std::u32string_view utf32)
 {
 	std::string utf8;
 	int size=utf32.size();
@@ -234,8 +197,25 @@ std::string UTF32to8(const std::u32string_view utf32)
 		PushCode8(utf8,static_cast<uint32_t>(utf32[i]));
 	return utf8;
 }
+/// @brief Convert a UTF-16 encoded string to a UTF-8 encoded string.
+std::string UTFto8(const std::u16string_view utf16)
+{
+	std::string utf8;
+	int size=utf16.size();
+	utf8.reserve(size*3);
+	for(int i=0;i<size;){
+		auto [codepoint,read]=Char16CodeAt(utf16,i);
+		i+=read;
+		PushCode8(utf8,codepoint);
+	}
+	return utf8;
+}
+/// @brief Fallback for not converting
+std::u16string UTFto16(const std::u16string_view utf16){
+	return std::u16string(utf16);
+}
 /// @brief Convert a UTF-32 encoded string to a UTF-16 encoded string.
-std::u16string UTF32t16(const std::u32string_view utf32)
+std::u16string UTFto16(const std::u32string_view utf32)
 {
 	std::u16string utf16;
 	int size=utf32.size();
@@ -243,6 +223,64 @@ std::u16string UTF32t16(const std::u32string_view utf32)
 	for(int i=0;i<size;i++)
 		PushCode16(utf16,static_cast<uint32_t>(utf32[i]));
 	return utf16;
+}
+/// @brief Convert a UTF-8 encoded string to a UTF-16 encoded string. 
+std::u16string UTFto16(const std::string_view utf8)
+{
+	std::u16string utf16;
+	int size=utf8.size();
+	utf16.reserve(size);
+	for(int i=0;i<size;){
+		auto [codepoint,bytes]=Char8CodeAt(utf8,i);
+		i+=bytes;
+		PushCode16(utf16,codepoint);
+	}
+	return utf16;
+}
+/// @brief Fallback for not converting
+std::u32string UTFto32(const std::u32string_view utf32){
+	return std::u32string(utf32);
+}
+/// @brief Convert a UTF-8 encoded string to a UTF-32 encoded string.
+std::u32string UTFto32(const std::string_view utf8)
+{
+	std::u32string utf32;
+	int size=utf8.size();
+	utf32.reserve(size);
+	for(int i=0;i<size;){
+		auto [codepoint,bytes]=Char8CodeAt(utf8,i);
+		i+=bytes;
+		utf32.push_back(static_cast<char32_t>(codepoint));
+	}
+	return utf32;
+}
+/// @brief Convert a UTF-16 encoded string to a UTF-32 encoded string.
+std::u32string UTFto32(const std::u16string_view utf16)
+{
+	std::u32string utf32;
+	int size=utf16.size();
+	utf32.reserve(size);
+	for(int i=0;i<size;){
+		auto [codepoint,read]=Char16CodeAt(utf16,i);
+		i+=read;
+		utf32.push_back(static_cast<char32_t>(codepoint));
+	}
+	return utf32;
+}
+
+template<CharacterType TpFrom,CharacterType TpTo>
+inline std::basic_string<TpTo> Convert(const std::basic_string_view<TpFrom> str){
+	using TpChFrom=std::remove_cv_t<TpFrom>;
+	using TpChTo=std::remove_cv_t<TpTo>;
+	if constexpr(std::is_same_v<TpChFrom,TpChTo>)
+		return std::basic_string<TpChTo>(str);
+	if constexpr(std::is_same_v<TpChTo,char>)
+		return UTFto8(str);
+	else if constexpr(std::is_same_v<TpChTo,char16_t>)
+		return UTFto16(str);
+	else if constexpr(std::is_same_v<TpChTo,char32_t>)
+		return UTFto32(str);
+	return std::basic_string<TpChTo>();
 }
 
 /**
@@ -268,11 +306,11 @@ inline void PutUTF(std::u16string s){
 }
 /// @brief Print a UTF-8 string to the console on Windows. 
 inline void PutUTF(std::string s){
-	PutUTF(UTF8to16(s));
+	PutUTF(UTFto16(s));
 }
 /// @brief Print a UTF-32 string to the console on Windows. 
 inline void PutUTF(std::u32string s){
-	PutUTF(UTF32t16(s));
+	PutUTF(UTFto16(s));
 }
 
 #define pcUNI_GETLINE_WIN_BUF 1024
@@ -283,7 +321,7 @@ std::string GetUTF(){
 	if(!Win32::ReadConsoleW(hIn,buf.data(),buf.size(),&charRead,NULL))
 		return "";
 	buf.resize(charRead);
-	return UTF16to8(buf);
+	return UTFto8(buf);
 }
 
 #elif defined(__linux__) || defined(__unix__) || defined(__APPLE__)
@@ -294,11 +332,11 @@ inline void PutUTF(std::string s){
 }
 /// @brief Print a UTF-16 string to the console on Unix-like systems.
 inline void PutUTF(std::u16string s){
-	std::cout<<UTF16to8(s);
+	std::cout<<UTFto8(s);
 }
 /// @brief Print a UTF-32 string to the console on Unix-like systems.
 inline void PutUTF(std::u32string s){
-	std::cout<<UTF32to8(s);
+	std::cout<<UTFto8(s);
 }
 
 /// @brief Getline from the console on Unix-like systems.
@@ -406,6 +444,75 @@ int charWidthInConsole(char16_t ch)
 	return 1; // default
 }
 
+/**
+ * @brief Parse an escaped string (reverse escaping).
+ * Compared to `su::Parse(str)`, this one accept all unicode escapes
+ * @warning This function is strick, any invalid escapes will throw
+ * @note For example, 
+ * `Hello world\\tPClib\\n \\\\ \\" \\u4e2d\\u6587\\ud83d\\ude00`
+ * returns
+ * ```text
+ * Hello world	PClib
+ *  \ " 中文😀
+ * ```
+ */
+std::string Parse(std::string_view str){
+	if(str.empty())	return std::string();
+	int i=0,n=str.length();
+	uint32_t code,low;
+	std::string ans;
+	ans.reserve(n);
+	for(;i<n;++i) if(str[i]=='\\'){
+		if(++i>=n)	break;
+		switch(str[i]){
+		case '"':	ans.push_back('"');		break;
+		case '\\':	ans.push_back('\\');	break;
+		case '/':	ans.push_back('/');		break;
+		case 'n':	ans.push_back('\n');	break;
+		case 'r':	ans.push_back('\r');	break;
+		case 't':	ans.push_back('\t');	break;
+		case 'b':	ans.push_back('\b');	break;
+		case 'f':	ans.push_back('\f');	break;
+		case 'u':
+			if(i+4>=n)
+				xptUnicode.Throw(xpt::PARSING,
+					"Incomplete \\u sequence {}",
+					str.substr(i));
+			try{
+				code=std::stoi(std::string(str.substr(i+1,4)),0,16);
+				if(isHighSurrogate(static_cast<char16_t>(code))){
+					if(i+10>=n||str.substr(i+5,2)!="\\u")
+						xptUnicode.Throw(xpt::PARSING,
+							"Incomplete surrogate pair {}",
+							str.substr(i));
+					i+=6;
+					low=std::stoi(std::string(str.substr(i+1,4)),0,16);
+					if(!isLowSurrogate(static_cast<char16_t>(low)))
+						xptUnicode.Throw(xpt::PARSING,
+							"A low surrogate is expected,"
+							"read u{:x04}",low);
+					code=surrogateToCode(code,low);
+				}
+				else if(isLowSurrogate(static_cast<char16_t>(code)))
+					xptUnicode.Throw(xpt::PARSING,
+						"Lone low surrogate found: u{:x04}",code);
+			}catch(std::invalid_argument& xp){
+				xptUnicode.Throw(xpt::PARSING,
+					"unable to parse \\u{}, what()= {}",
+					str.substr(i+1,4),xp.what()
+				);
+			}
+			PushCode8(ans,code);
+			i+=4;
+			break;
+		default:
+			xptUnicode.Throw(xpt::PARSING,
+				"unknown escape '\\{}'",str[i]);
+		}
+	}
+	else	ans.push_back(str[i]);
+	return ans;
+}
 } // namespace pc::uni
 namespace uni=unicode;
 } // namespace pc
@@ -414,14 +521,14 @@ namespace uni=unicode;
 template<>
 struct std::formatter<std::u16string_view>:std::formatter<std::string_view>{
     auto format(const std::u16string_view& s,std::format_context& ctx)const{
-        return std::formatter<std::string_view>::format(pc::uni::UTF16to8(s),ctx);
+        return std::formatter<std::string_view>::format(pc::uni::UTFto8(s),ctx);
     }
 };
 /** @brief std::formatter for u32string */
 template<>
 struct std::formatter<std::u32string_view>:std::formatter<std::string_view>{
     auto format(const std::u32string_view& s,std::format_context& ctx)const{
-        return std::formatter<std::string_view>::format(pc::uni::UTF32to8(s),ctx);
+        return std::formatter<std::string_view>::format(pc::uni::UTFto8(s),ctx);
     }
 };
 /** @brief std::formatter for char16 */
@@ -430,7 +537,7 @@ struct std::formatter<char16_t>:std::formatter<std::string_view>{
     auto format(const char16_t& c,std::format_context& ctx)const{
 		std::u16string tmp;
 		tmp.push_back(c);
-        return std::formatter<std::string_view>::format(pc::uni::UTF16to8(tmp),ctx);
+        return std::formatter<std::string_view>::format(pc::uni::UTFto8(tmp),ctx);
     }
 };
 /** @brief std::formatter for char32 */
@@ -439,6 +546,6 @@ struct std::formatter<char32_t>:std::formatter<std::string_view>{
     auto format(const char32_t& c,std::format_context& ctx)const{
 		std::u32string tmp;
 		tmp.push_back(c);
-        return std::formatter<std::string_view>::format(pc::uni::UTF32to8(tmp),ctx);
+        return std::formatter<std::string_view>::format(pc::uni::UTFto8(tmp),ctx);
     }
 };

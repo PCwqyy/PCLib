@@ -6,6 +6,8 @@
 #include<tuple>
 #include"Exception.hpp"
 
+namespace pc{
+Exceptioner xptEnumLookup{"EnumLookup"};
 /**
  * @brief Map a constant to an enum type, 
  * quickly looking up corresponding enum value for a value
@@ -22,7 +24,7 @@ private:
 	{
 		auto it=std::ranges::find(map,val,&std::pair<Enum,Tp>::second);
 		if(it!=map.end())	return it->first;
-		throw pc::Exception("EnumLookup"+pcXPT_INVALID_ARGUMENT,
+		xptEnumLookup.Throw(xpt::INVALID_ARGUMENT,
 			"Can't find corresponding enum for a constant");
 	}
 	Tp get(Enum val) const
@@ -30,7 +32,7 @@ private:
 		try{
 			return map.at(val);
 		}catch(std::out_of_range& xpt){
-			throw pc::Exception("EnumLookup"+pcXPT_INVALID_ARGUMENT,
+			xptEnumLookup.Throw(xpt::INVALID_ARGUMENT,
 				"Can't find corresponding constant for an enum, what(): {}",xpt.what());
 		}
 	}
@@ -53,7 +55,7 @@ public:
 	template<typename ...Tps>
 	EnumLookup(Tps&& ...args)
 	{
-		static_assert(sizeof...(args) % 2 == 0,
+		static_assert(sizeof...(args)%2==0,
 			"The number of arguments must be even");
 		auto tup=std::forward_as_tuple(std::forward<Tps>(args)...);
 		constexpr int N=sizeof...(args)/2;
@@ -67,3 +69,5 @@ public:
 		map.emplace(key,val);
 	}
 };
+
+} // namespace pc

@@ -2,7 +2,9 @@
 
 # Demonstrations for PClib
 
-Sorted in time order
+Light Demos are [here](Demos/)
+
+Sorted in time order:
 
 - [CmdFight](CmdFight/)
 - [PCML](PCML/)

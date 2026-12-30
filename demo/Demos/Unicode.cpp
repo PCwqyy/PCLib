@@ -4,7 +4,7 @@
 int main(){
 	std::string a;
 	a=pc::uni::GetUTF();
-	std::u32string c=pc::uni::UTF8to32(a);
+	std::u32string c=pc::uni::UTFto32(a);
 	int b;
 	while(true){
 		std::cin>>b;

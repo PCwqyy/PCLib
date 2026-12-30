@@ -6,26 +6,24 @@
 #include<iostream>
 #include<functional>
 
-namespace pc
-{
+namespace pc{
+namespace exception{
 
-#define pcXPT_DEFAULT_CONTENT "An uncaught exception from PClib thrown"
-#define pcXPT_DEFAULT_TYPE "exception"
-#define pcXPT_DEFAULT_OWNER "univeral"
+inline constexpr std::string_view DEFAULT_CONTENT="An uncaught exception from PClib thrown";
+inline constexpr std::string_view DEFAULT_TYPE="exception";
+inline constexpr std::string_view DEFAULT_OWNER="univeral";
 
 class ExceptionType
 {
 private:
 	std::vector<std::string> Type;
-	static bool validType(std::string tp)
-	{
+	static bool validType(std::string tp){
 		if(tp.empty())	return false;
 		for(auto c:tp)
 			if(!isalnum(c)&&c!='_'&&c!='.')	return false;
 		return true;
 	}
-	static std::string toLower(std::string s)
-	{
+	static std::string toLower(std::string s){
 		for(auto& c:s)
 			c=tolower(c);
 		return s;
@@ -49,11 +47,10 @@ public:
 	}
 	ExceptionType(const char* tp):ExceptionType(std::string_view(tp)){}
 	ExceptionType(std::string tp):ExceptionType(std::string_view(tp)){}
-	ExceptionType(){Type.push_back(pcXPT_DEFAULT_TYPE);}
+	ExceptionType(){Type.emplace_back(DEFAULT_TYPE);}
 	ExceptionType(const ExceptionType& other){Type=other.Type;}
 	ExceptionType& operator=(const ExceptionType& other){Type=other.Type;return *this;}
-	std::string ToString() const
-	{
+	std::string ToString() const{
 		std::string ans="";
 		int i=0;
 		for(auto s:Type)
@@ -61,22 +58,34 @@ public:
 		return ans;
 	}
 	/// @brief Get a subtype of this type, with the subtype name `sub` 
-	ExceptionType SubType(std::string sub) const
-	{
+	ExceptionType SubType(std::string_view sub) const{
 		ExceptionType ans=*this;
-		ans.Type.push_back(sub);
+		ans.Type.emplace_back(sub);
+		return ans;
+	}
+	/// @brief Get a subtype of this type, with the subtype `sub` 
+	ExceptionType SubType(ExceptionType sub) const{
+		ExceptionType ans=*this;
+		for(std::string& tp:sub.Type)
+			ans.Type.push_back(tp);
 		return ans;
 	}
 	/// @brief Get the parent type of this type, if it is the root type, return itself. 
-	ExceptionType ParentType() const
-	{
+	ExceptionType ParentType() const{
 		ExceptionType ans=*this;
 		if(!ans.Type.empty())
 			ans.Type.pop_back();
 		return ans;
 	}
-	bool operator==(const ExceptionType& other) const
-	{
+	/// @brief Get a subtype of this type, with the subtype name `sub` 
+	inline ExceptionType operator>>(std::string_view sub) const{
+		return SubType(sub);
+	}
+	/// @brief Get a subtype of this type, with the subtype `sub` 
+	inline ExceptionType operator>>(ExceptionType sub) const{
+		return SubType(sub);
+	}
+	bool operator==(const ExceptionType& other) const{
 		if(Type.size()!=other.Type.size())
 			return false;
 		for(int i=0;i<Type.size();i++)
@@ -86,8 +95,7 @@ public:
 	}
 	bool operator!=(const ExceptionType& other) const {return !(*this==other);}
 	/// @brief Check if this type is a supertype of `other` 
-	bool operator>>(const ExceptionType& other) const
-	{
+	bool operator>(const ExceptionType& other) const{
 		if(Type.size()>other.Type.size())
 			return false;
 		for(int i=0;i<Type.size();i++)
@@ -96,8 +104,7 @@ public:
 		return true;
 	}
 	/// @brief Check if this type is a subtype of `other`
-	bool operator<<(const ExceptionType& other) const
-	{
+	bool operator<(const ExceptionType& other) const{
 		if(Type.size()<other.Type.size())	return false;
 		for(int i=0;i<other.Type.size();i++)
 			if(Type[i]!=other.Type[i])	return false;
@@ -105,34 +112,36 @@ public:
 	}
 };
 
-#define pcXPT_ASSERTION pc::ExceptionType("AssertionFailed")
-#define pcXPT_ACCESS_DENIED pc::ExceptionType("AccessDenied")
-#define pcXPT_TIMEOUT pc::ExceptionType("Timeout")
-#define pcXPT_BUSY pc::ExceptionType("BusyError")
-#define pcXPT_BAD_ALLOC pc::ExceptionType("BadAlloc")
-#define pcXPT_BAD_CAST pc::ExceptionType("BadCast")
-#define pcXPT_BAD_TYPEID pc::ExceptionType("BadTypeid")
-#define pcXPT_BAD_EXCEPTION pc::ExceptionType("BadException")
-#define pcXPT_DIVIDE_BY_ZERO pc::ExceptionType("DivideByZero")
-#define pcXPT_DOMAIN pc::ExceptionType("DomainError")
-#define pcXPT_FILE pc::ExceptionType("FileError")
-#define pcXPT_FILE_NOT_FOUND pc::ExceptionType("FileNotFound")
-#define pcXPT_INIT pc::ExceptionType("NotInitiated")
-#define pcXPT_INVALID_ARGUMENT pc::ExceptionType("InvalidArgument")
-#define pcXPT_IO pc::ExceptionType("IoError")
-#define pcXPT_LENGTH pc::ExceptionType("LengthError")
-#define pcXPT_LOGIC pc::ExceptionType("LogicError")
-#define pcXPT_NOT_FOUND pc::ExceptionType("NotFoundError")
-#define pcXPT_NULL_POINTER pc::ExceptionType("NullPointer")
-#define pcXPT_OUT_OF_RANGE pc::ExceptionType("OutOfRange")
-#define pcXPT_OVERFLOW pc::ExceptionType("OverflowError")
-#define pcXPT_PARSING pc::ExceptionType("ParsingError")
-#define pcXPT_PERMISSION pc::ExceptionType("PermissionError")
-#define pcXPT_SYSTEM pc::ExceptionType("SystemError")
-#define pcXPT_RANGE pc::ExceptionType("RangeError")
-#define pcXPT_RUNTIME pc::ExceptionType("RuntimeError")
-#define pcXPT_UNDERFLOW pc::ExceptionType("UnderflowError")
-#define pcXPT_UNKNOWN pc::ExceptionType("UnknownError")
+inline constexpr std::string_view ASSERTION=		"AssertionFailed";
+inline constexpr std::string_view ACCESS_DENIED=	"AccessDenied";
+inline constexpr std::string_view TIMEOUT=			"Timeout";
+inline constexpr std::string_view BUSY=				"BusyError";
+inline constexpr std::string_view BAD_ALLOC=		"BadAlloc";
+inline constexpr std::string_view BAD_CAST=			"BadCast";
+inline constexpr std::string_view BAD_TYPEID=		"BadTypeid";
+inline constexpr std::string_view BAD_EXCEPTION=	"BadException";
+inline constexpr std::string_view DIRTY=			"Dirty";
+inline constexpr std::string_view DIVIDE_BY_ZERO=	"DivideByZero";
+inline constexpr std::string_view DOMAIN=			"DomainError";
+inline constexpr std::string_view FILE=				"FileError";
+inline constexpr std::string_view FILE_NOT_FOUND=	"FileNotFound";
+inline constexpr std::string_view INIT=				"NotInitiated";
+inline constexpr std::string_view INVALID_ARGUMENT=	"InvalidArgument";
+inline constexpr std::string_view IO=				"IoError";
+inline constexpr std::string_view LENGTH=			"LengthError";
+inline constexpr std::string_view LOGIC=			"LogicError";
+inline constexpr std::string_view NARROW=			"InvalidNarrowing";
+inline constexpr std::string_view NOT_FOUND=		"NotFoundError";
+inline constexpr std::string_view NULL_POINTER=		"NullPointer";
+inline constexpr std::string_view OUT_OF_RANGE=		"OutOfRange";
+inline constexpr std::string_view OVERFLOW=			"OverflowError";
+inline constexpr std::string_view PARSING=			"ParsingError";
+inline constexpr std::string_view PERMISSION=		"PermissionError";
+inline constexpr std::string_view SYSTEM=			"SystemError";
+inline constexpr std::string_view RANGE=			"RangeError";
+inline constexpr std::string_view RUNTIME=			"RuntimeError";
+inline constexpr std::string_view UNDERFLOW=		"UnderflowError";
+inline constexpr std::string_view UNKNOWN=			"UnknownError";
 
 class ExceptionTypes{
 private:
@@ -151,7 +160,7 @@ private:
 			types.emplace_back(one);
 	}
 public:
-	ExceptionTypes(){types.emplace_back(pcXPT_DEFAULT_TYPE);}
+	ExceptionTypes(){types.emplace_back(DEFAULT_TYPE);}
 	ExceptionTypes(ExceptionType tp){types.push_back(tp);}
 	ExceptionTypes(std::string_view str){makeWithString(str);}
 	ExceptionTypes(const char* str){makeWithString(str);}
@@ -172,13 +181,13 @@ public:
 		{add(other);return *this;}
 	bool canCaughtBy(ExceptionType tp){
 		for(ExceptionType& e:types)
-			if(e<<tp)	return true;
+			if(e<tp)	return true;
 		return false;
 	}
 	bool canCaughtBy(ExceptionTypes tps){
 		for(ExceptionType& i:types)
 			for(ExceptionType& j:tps.types)
-				if(i<<j)	return true;
+				if(i<j)	return true;
 		return false;
 	}
 	std::string ToString() const
@@ -230,13 +239,13 @@ protected:
 	ExceptionTypes type;
 public:
 	/**
-	 * @brief Default constructor with type=`pcXPT_DEFAULT_TYPE`, 
-	 * content=`pcXPT_DEFAULT_CONTENT`
+	 * @brief Default constructor with type=`pc::xpt::DEFAULT_TYPE`, 
+	 * content=`pc::xpt::DEFAULT_CONTENT`
 	 */
 	explicit Exception():
-		std::runtime_error(pcXPT_DEFAULT_CONTENT),
-		message(pcXPT_DEFAULT_CONTENT),
-		type(ExceptionType(pcXPT_DEFAULT_TYPE)){}
+		std::runtime_error(DEFAULT_CONTENT.data()),
+		message(DEFAULT_CONTENT),
+		type(ExceptionType(DEFAULT_TYPE)){}
 	/**
 	 * @brief Constructor for exceptions that PClib throws.
 	 * @param tp Type of the exception
@@ -247,12 +256,12 @@ public:
 	 * ```cpp
 	 * pc::Exception("system","Message in what()");
 	 * pc::Exception("system.io.overload","This a {} exception","test");
-	 * pc::Exception("system pclib"+pcXPT_UNKNOWN,"Multi types exception");
+	 * pc::Exception("system pclib"+pc::xpt::UNKNOWN,"Multi types exception");
 	 * ```
 	 */
 	template<typename ...Tps>
 	explicit Exception(ExceptionTypes tps,std::string fmt,Tps ...args)
-		:std::runtime_error(pcXPT_DEFAULT_CONTENT)
+		:std::runtime_error(DEFAULT_CONTENT.data())
 	{
 		message=std::vformat(fmt,std::make_format_args(args...));
 		message=std::format("[{}] {}",tps.ToString(),message);
@@ -278,6 +287,11 @@ public:
 	}
 	/// @brief Mark the exception as handled, so it will not terminate the program when destroyed.
 	void HandleAnyway(){handled=true;}
+	/// @brief Mark the exception as handled if it is of type `tp`, otherwise do nothing. 
+	void HandleAnywayIf(ExceptionTypes tp){
+		if(type.canCaughtBy(tp))
+			handled=true;
+	}
 	/// @brief Destructor, terminate the program if the exception is not handled.
 	~Exception()
 	{
@@ -297,9 +311,15 @@ public:
 	Exceptioner(ExceptionType tp):type(tp){}
 	/// @brief Directly throw the exception
 	template<typename ...Tps>
-	inline void Throw(ExceptionTypes tps,std::string fmt,Tps ...args) const
-		{throw Exception(type+tps,fmt,args...);}
+	[[noreturn]] inline void Throw(
+		ExceptionType subtype,std::string fmt,Tps ...args
+	) const {throw Exception(type>>subtype,fmt,args...);}
+	/// @brief Get the type of this exceptioner
+	ExceptionType Type()const{return type;}
 };
 
-
-};//namespace
+}; // namespace exception
+namespace xpt=exception;
+using Exception=exception::Exception;
+using Exceptioner=exception::Exceptioner;
+}; // namespace pc

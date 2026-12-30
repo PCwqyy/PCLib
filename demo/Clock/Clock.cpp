@@ -4,6 +4,7 @@
 #include<conio.h>
 #include"Container/Color.hpp"
 #include"Utility/Ansi.hpp"
+using namespace pc;
 const std::string digits[][7]={
 	{" ### ","#   #","#   #","#   #","#   #","#   #"," ### "},
 	{"  #  "," ##  ","  #  ","  #  ","  #  ","  #  "," ### "},
@@ -19,30 +20,32 @@ const std::string digits[][7]={
 Color DigitCol("dodgerblue");
 void PrintDigit(int x,int y,int d)
 {
-	SetBackgroundColor(DigitCol);
+	ansi::SetBackgroundColor(DigitCol);
 	for(int i=0;i<7;i++)
 		for(int j=0;j<5;j++)
 			if(digits[d][i][j]!=' ')
-				AnsiPosPrint(x+j*2,y+i,"  ");
-	ResetAnsiStyle();
+				ansi::CursorGoto(x+j*2,y+i),
+				std::print("  ");
+	ansi::ResetStyle();
 	for(int i=0;i<7;i++)
 		for(int j=0;j<5;j++)
 			if(digits[d][i][j]==' ')
-				AnsiPosPrint(x+j*2,y+i,"  ");
+				ansi::CursorGoto(x+j*2,y+i),
+				std::print("  ");
 }
 void PrintNowColor()
 {
 	auto [r,g,b]=DigitCol.toRGB();
 	auto [h,s,l]=DigitCol.toHSL();
-	SetForegroundColor(DigitCol);
-	AnsiPosPrint(15,10,"RGB: {:3} {:3} {:3} HSL: {:3} {:3} {:3}        ",r,g,b,h,s,l);
-	ResetAnsiStyle();
+	ansi::SetForegroundColor(DigitCol);
+	ansi::PosPrintA(15,10,"< RGB: {:3} {:3} {:3} HSL: {:3} {:3} {:3} >        ",r,g,b,h,s,l);
+	ansi::ResetStyle();
 }
 int main()
 {
-	SetConsoleTitle("ANSI Clock Demo");
-	AnsiPrint("PClib version: %Cf[gold]{}%/\n","25v20d");
-	HideCursor();
+	ansi::SetConsoleTitle("ANSI Clock Demo");
+	AnsiPrint("PClib version: %Cf[gold]{}%/\n","26v15a");
+	ansi::HideCursor();
 	time_t nowtime,lasttime;
 	tm* local;
 	string buf;
@@ -53,12 +56,12 @@ int main()
 	while(true)
 	{
 		std::this_thread::sleep_for(std::chrono::microseconds(30));
-		CursorGoto(0,1);
+		ansi::CursorGoto(0,1);
 		cleared=false;
 		while(kbhit())
 		{
 			if(!cleared)
-				ClearCurrentLine(),
+				ansi::ClearCurrentLine(),
 				cleared=true;
 			ch=getch();
 			if(ch==-32)
@@ -79,8 +82,8 @@ int main()
 		int len=buf.length();
 		for(int i=0;i<len;i++)
 			if(buf[i]==':')
-				AnsiPosPrint(x+1,y+2,"%Cb[gray]  %/"),
-				AnsiPosPrint(x+1,y+4,"%Cb[gray]  %/"),
+				ansi::PosPrintA(x+1,y+2,"%Cb[gray]  %/"),
+				ansi::PosPrintA(x+1,y+4,"%Cb[gray]  %/"),
 				x+=5;
 			else
 				PrintDigit(x,y,buf[i]-'0'),

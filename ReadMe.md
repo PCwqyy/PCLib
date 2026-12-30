@@ -6,98 +6,64 @@
 
 <!-- 快照 blueviolet，正式版 green -->
 ![lang](https://img.shields.io/badge/标准-C++23-yellow?logo=cplusplus)
-![version](https://img.shields.io/badge/版本-1.2.1-green)
+![version](https://img.shields.io/badge/版本-1.2.2-green)
 [![github](https://img.shields.io/badge/Github-PClib-blue?&logo=github)](https://github.com/PCwqyy/PCLib)
 [![gitee](https://img.shields.io/badge/Gitee-PClib-red?logo=gitee&color=%23C71D23)](https://gitee.com/pcwqyy/PClib)
 
 </div>
 
-这是一个个人 C++ 库，其中某些功能仅在 Windows 上可用
+这是一个个人 C++ 库，功能拉杂，各式各样
 
 ## 功能
-- 文本用户界面（TUI）
-- 颜色计算
-- IO & 文件操作
+- *文本图形界面与终端工具*
+- 颜色与 ANSI 控制
+- 字符串与 Unicode 处理
+- 文件与流操作
 - Ansi 转义
-- Unicode 处理
-- _数学支持_
-- 容器类
-- （Windows） Web 套接字（socket）
-- （Windows） 控制台扩展
+- JSON 支持
+- 容器与算法
+- 各式工具类
+- *数学支持*
+- 异常处理
+- （实验性）强弱类型互转
+- （Windows）TCP 通信
+- （Windows）控制台扩展
 - 还有更多...
 
+
 ## 安装
-克隆仓库并 include 头文件即可
-
-```bash
-git clone https://github.com/PCwqyy/PCLib.git
-git clone https://gitee.com/pcwqyy/PClib.git
-```
-
-示例:
-
-```cpp
-#include"Utility/Ansi.hpp"
-```
-
-请在编译选项中加入 `-I /path/to/pclib/src`
-
+详见[FAQ](./doc/FAQ.md#如何安装)
 ## 演示
-
 详见[此处](./demo/)
-
 ## 联系
-作者英语水平有限，如果发现拼错等还请多多包涵
-
 邮箱： w123567910@outlook.com  
 博客：[www.cnblogs.com/PCwqyy](https://www.cnblogs.com/PCwqyy)
-
 ## 许可证
 该项目使用 [MIT License](https://opensource.org/licenses/MIT) 。
+## FAQ
+戳[这里](./doc/FAQ.md)
 
-## 贡献
-欢迎任何形式贡献！您可以通过以下方法参与：
-1. 提交 issues 以报告错误或提议新功能
-2. 提交 pull request 以修复问题
-3. 改进文档
-
-## 版本号
-所以，版本号怎么编的？
-- 如果是正式版：
-  - 采用 `1.X.Y` 格式
-  - `X` 大版本号
-  - `Y` 小版本号，如为 0 则省去
-  - 举例：`1.2` `1.1.7`
-- 如果是与发布版  
-  在 `1.X.Y` 后加入 `rcZ`
-- 如果是快照版：
-  - 采用 `YYvZZX` 格式 ~~跟 Mojang 学的~~
-  - `YY` 年份
-  - `ZZ` 年份内大快照编号
-  - `X` 大快照内小快照编号
-    - 按字母顺序编排
-	- 如果本次快照是损坏的、不可运行的，则用 `q`, `qq`, `q3`, `q4` ...标记，这类快照一般没有自述文件
-  - 举例：`24v3a` `25v15e` `26v1q` `24v5qq` `24v5q5`
-
-# PClib 1.2.1
-- 自动同步数据容器 `SyncedData`
-- 标签化错误处理 `pc::Exception`
-- 多种文件类型支持 `pc::File`
-- **移除了所有相对位置 `#include`，改为绝对位置寻址**
+# PClib 1.2.2
+- 链式流视图
+- 链式文件流
+- Json 对象容器
+- Json 序列化器/解析器
+- 反射 Json 弱类型与强类型互转 ![lang](https://img.shields.io/badge/实验性-C++26-yellow?logo=cplusplus)
 
 ### 正在开发……
+~~是的我又改主意了~~
 |功能|计划实现版本|子库|
 |-|-|-|
-|反射序列化器|1.2.2|Experimental|
-|反射 Json 解析器|1.2.2|Experimental|
-|清理老库中过时的类|1.2.3|Container|
-|健壮化老东西|1.2.3|Container|
-|重构 Command 库参照 Minecraft 源码|1.2.4|Container|
-|模块化所有库|1.2.5||
+|HTTP库（链接curl）|1.2.3|Network|
+|重构 TCP 库|1.2.3|Network|
+|模块化所有库|1.2.4|-|
+|清理老库中过时的类|1.2.4|Container|
+|健壮化老东西|1.2.4|Container|
+|重构 Command 库参照 Minecraft 源码|1.2.5|Container|
 |重构 TUI 库为 DOM 结构|1.3|TUI|
 
 # 更新日志
-[历史](ChangeLogHistory.md)
+[历史](./doc/ChangeLogHistory.md)
 
 ## 26v1a
 - 大幅修改了 [`Exception.hpp`](./src/Exception.hpp)  
@@ -131,4 +97,58 @@ git clone https://gitee.com/pcwqyy/PClib.git
 # 1.2.1
 祝贺！终于发 1.2.1 了  
 ~~高三的第一个大版本~~
+## 26v6a
+- 引入 [`Json.hpp`](./src/Experimental/Json.hpp)，含反射序列化器，目前已实现序列化部分
+## 26v7a
+- 修改了 [`Json.hpp`](./src/Experimental/Json.hpp) 中大部分接口名，并加入Json风格化选项
+## 26v8a
+- 将 `Json.hpp` 重命名为 [`Weak.hpp`](./src/Experimental/Weak.hpp)
+- 添加 [`Json.hpp`](./src/Container/Json.hpp)，内有 Json DOM 类 `pc::json::Value`
+- ~~预计将 [`Weak.hpp`](./src/Experimental/Weak.hpp) 中的实现改为将任意类型转为 `pc::json::Value` ，并封装为 `Weak` 类对象~~ 已完成
+- **为 [`Color`](./src/Container/Color.hpp)、[`strutil::`](./src/Utility/StrUtils.hpp) 添加了 `pc::` 命名空间**
+## 26v9a
+- **删除了 [`Exception.hpp`](./src/Exception.hpp) 中所有的宏，改为`constexpr` 常量**  
+  重命名规则：`pcXPT_XXXX` -> `pc::xpt::XXXX`
+- 将 `pc::Exception` 中细节与常量移入 `pc::exception`(alias: `pc::xpt`) 命名空间，但保留原先 `pc::Exception` 与 `pc::Exeptioner` 接口
+## 26v10a
+- 新增 `pc::json::BasicValue` 类作为 `pc::json::Value` 与 `pc::json::Weak` 的基类
+- 将 [`Weak.hpp`](./src/Experimental/Weak.hpp) 中的实现改为将任意类型转为 `pc::json::Weak` 
+## 26v11a
+- **将 [`EnumLookup.hpp`](./src/Utility/EnumLookup.hpp) 纳入 `pc` 命名空间**
+- **重命名了所有 `pc::file::Mode` 中的常量**
+- **重写了 [`StrUtils.hpp`](./src/Utility/StrUtils.hpp)**，增加了对 UTF-16&32 的支持
+- **重命名了所有 `pc::unicode::UTFxxtoxx` 系列函数**，改为 `UTFtoxx` ，并添加了函数 `Convert<TpFrom,TpTo>`
+### 新文件 [`Stream.hpp`](./src/Container/Stream.hpp)
+- 包含许多 `std::ios` 衍生类的视图版本，全部将接口包装为链式
+- 准备在接下来更改 [`File.hpp`](./src/Utility/File.hpp) 的实现
+- ~~[TODO] 还没有注释~~ 已完成
+## 26v12a
+- 完成 [`Stream.hpp`](./src/Container/Stream.hpp) 的测试工作，补全了注释
+## 26v13a
+- 重写了 [`Ansi.hpp`](./src/Utility/Ansi.hpp) 中解析的部分
+- 修复了 [`Color.hpp`](./src/Container/Color.hpp) 中的错误
+### 新文件 [`Parser.hpp`](./src/Utility/Parser.hpp)
+- 工具性流式解析器基类，用于被继承
+## 26v14a
+- 新增 `unicode::Parse(str)`，用于解析带 `\uXXXX` 的字符串
+### 新文件 [`TestLib.hpp`](./src/TestLib.hpp)
+- PCLib 测试库！  
+~~话说是不是早该有了~~
+- 以宏的形式提供测试相关功能如计时、错误处理、结果对比等
+## 26v15a
+- Json 解析器  
+接口：`BasicValue::FromJson(str)`
+- 更改了 Json 值在持有元组或字典时的接口
+## 26v15b
+- 更改了部分 demo 适应新接口，使其正确工作
+## 26v16a
+- 完成弱转强（`pc::json::ToXXX` 系列）
+- 完成 `Json` 与 `Weak` 的压力测试
+- 重命名 Json 解析器接口 `BasicValue::FromJson(str)` → `Decode(str)`  
+新增 Json 序列化器接口 `Encode(val)`
+## 26v17a
+- 完成`File`重构
+# 1.2.2
+2026最后一天，我们发布！1.2.2！  
+以下是新功能：链式流视图、文件流，Json 容器与序列化器/解析器，反射 Json 弱类型与强类型互转
 <!--记得改徽章的版本！-->
