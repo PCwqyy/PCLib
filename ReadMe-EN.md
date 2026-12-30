@@ -6,7 +6,7 @@
 
 <!-- 快照 blueviolet，正式版 green -->
 ![lang](https://img.shields.io/badge/Standard-C++23-yellow?logo=cplusplus)
-![version](https://img.shields.io/badge/Version-26v16a-blueviolet)
+![version](https://img.shields.io/badge/Version-26v17a-blueviolet)
 [![github](https://img.shields.io/badge/Github-PClib-blue?&logo=github)](https://github.com/PCwqyy/PCLib)
 [![gitee](https://img.shields.io/badge/Gitee-PClib-red?logo=gitee&color=%23C71D23)](https://gitee.com/pcwqyy/PClib)
 
@@ -145,5 +145,6 @@ Congratulations! 1.2.1 is finally released
 ## 26v16a
 - Completed weak-to-strong conversion (the `pc::json::ToXXX` series)
 - Completed stress testing for `Json` and `Weak`
-
+## 26v17a
+- Completed the `File` refactoring
 <!--记得改徽章的版本！-->

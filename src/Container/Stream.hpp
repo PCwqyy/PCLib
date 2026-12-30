@@ -78,7 +78,7 @@ protected:
 	/// @brief Get the reference of the stream
 	inline TpStream& stream(){return *pointer;}
 	/// @brief Get the reference of the stream
-	inline TpStream& stream()const{return *pointer;}
+	inline const TpStream& stream()const{return *pointer;}
 	/// @brief The char type of the stream
 	using TpChar=typename TpStream::char_type;
 	using string=std::basic_string<TpChar>;
@@ -444,7 +444,7 @@ public:
 template<IOstreamType TpStream>
 class BasicIOstreamView:
 	public BasicIstreamView<TpStream>,
-	public BasicOstreamView<TpStream>{	
+	public BasicOstreamView<TpStream>{
 public:
 	/// @brief Unbound constructor
 	BasicIOstreamView()=default;

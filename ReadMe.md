@@ -6,7 +6,7 @@
 
 <!-- 快照 blueviolet，正式版 green -->
 ![lang](https://img.shields.io/badge/标准-C++23-yellow?logo=cplusplus)
-![version](https://img.shields.io/badge/版本-26v16a-blueviolet)
+![version](https://img.shields.io/badge/版本-26v17a-blueviolet)
 [![github](https://img.shields.io/badge/Github-PClib-blue?&logo=github)](https://github.com/PCwqyy/PCLib)
 [![gitee](https://img.shields.io/badge/Gitee-PClib-red?logo=gitee&color=%23C71D23)](https://gitee.com/pcwqyy/PClib)
 
@@ -144,5 +144,6 @@
 ## 26v16a
 - 完成弱转强（`pc::json::ToXXX` 系列）
 - 完成 `Json` 与 `Weak` 的压力测试
-
+## 26v17a
+- 完成`File`重构
 <!--记得改徽章的版本！-->
