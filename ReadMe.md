@@ -43,7 +43,7 @@
 ## FAQ
 戳[这里](./doc/FAQ.md)
 
-# PClib 1.2.2
+# PClib 1.2.2 Release
 - 链式流视图
 - 链式文件流
 - Json 对象容器

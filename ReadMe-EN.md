@@ -41,7 +41,7 @@ Blogs: [www.cnblogs.com/PCwqyy](https://www.cnblogs.com/PCwqyy)
 The project uses [MIT License](https://opensource.org/licenses/MIT).
 ## FAQ
 Click [here](./doc/FAQ-EN.md)
-# PClib 1.2.2
+# PClib 1.2.2 Release
 - Chainable stream views
 - Chainable file streams
 - JSON object container
