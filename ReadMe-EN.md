@@ -6,7 +6,7 @@
 
 <!-- 快照 blueviolet，正式版 green -->
 ![lang](https://img.shields.io/badge/Standard-C++23-yellow?logo=cplusplus)
-![version](https://img.shields.io/badge/Version-26v17a-blueviolet)
+![version](https://img.shields.io/badge/Version-1.2.2-green)
 [![github](https://img.shields.io/badge/Github-PClib-blue?&logo=github)](https://github.com/PCwqyy/PCLib)
 [![gitee](https://img.shields.io/badge/Gitee-PClib-red?logo=gitee&color=%23C71D23)](https://gitee.com/pcwqyy/PClib)
 
@@ -41,9 +41,9 @@ Blogs: [www.cnblogs.com/PCwqyy](https://www.cnblogs.com/PCwqyy)
 The project uses [MIT License](https://opensource.org/licenses/MIT).
 ## FAQ
 Click [here](./doc/FAQ-EN.md)
-# PClib 1.2.2 (Snapshot Phase)
+# PClib 1.2.2
 - Chainable stream views
-- *Chainable file streams*
+- Chainable file streams
 - JSON object container
 - JSON serializer/parser
 - Reflection-based interconversion between weak and strong JSON types ![lang](https://img.shields.io/badge/Experimental-C++26-yellow?logo=cplusplus)
@@ -145,6 +145,11 @@ Congratulations! 1.2.1 is finally released
 ## 26v16a
 - Completed weak-to-strong conversion (the `pc::json::ToXXX` series)
 - Completed stress testing for `Json` and `Weak`
+- Renamed the JSON parser interface `BasicValue::FromJson(str)` → `Decode(str)`  
+  Added the JSON serializer interface `Encode(val)``
 ## 26v17a
 - Completed the `File` refactoring
+# 1.2.2
+On the last day of 2026, we release! 1.2.2!  
+Here are the new features: chainable stream views, file streams, JSON container and serializer/parser, and reflection-based interconversion between weak and strong JSON types.
 <!--记得改徽章的版本！-->

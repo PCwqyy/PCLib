@@ -6,7 +6,7 @@
 
 <!-- 快照 blueviolet，正式版 green -->
 ![lang](https://img.shields.io/badge/标准-C++23-yellow?logo=cplusplus)
-![version](https://img.shields.io/badge/版本-26v17a-blueviolet)
+![version](https://img.shields.io/badge/版本-1.2.2-green)
 [![github](https://img.shields.io/badge/Github-PClib-blue?&logo=github)](https://github.com/PCwqyy/PCLib)
 [![gitee](https://img.shields.io/badge/Gitee-PClib-red?logo=gitee&color=%23C71D23)](https://gitee.com/pcwqyy/PClib)
 
@@ -20,12 +20,12 @@
 - 字符串与 Unicode 处理
 - 文件与流操作
 - Ansi 转义
-- JSON 数据结构
+- JSON 支持
 - 容器与算法
 - 各式工具类
 - *数学支持*
 - 异常处理
-- *（实验性）强弱类型互转*
+- （实验性）强弱类型互转
 - （Windows）TCP 通信
 - （Windows）控制台扩展
 - 还有更多...
@@ -43,9 +43,9 @@
 ## FAQ
 戳[这里](./doc/FAQ.md)
 
-# PClib 1.2.2 （快照阶段）
+# PClib 1.2.2
 - 链式流视图
-- *链式文件流*
+- 链式文件流
 - Json 对象容器
 - Json 序列化器/解析器
 - 反射 Json 弱类型与强类型互转 ![lang](https://img.shields.io/badge/实验性-C++26-yellow?logo=cplusplus)
@@ -144,6 +144,11 @@
 ## 26v16a
 - 完成弱转强（`pc::json::ToXXX` 系列）
 - 完成 `Json` 与 `Weak` 的压力测试
+- 重命名 Json 解析器接口 `BasicValue::FromJson(str)` → `Decode(str)`  
+新增 Json 序列化器接口 `Encode(val)`
 ## 26v17a
 - 完成`File`重构
+# 1.2.2
+2026最后一天，我们发布！1.2.2！  
+以下是新功能：链式流视图、文件流，Json 容器与序列化器/解析器，反射 Json 弱类型与强类型互转
 <!--记得改徽章的版本！-->
